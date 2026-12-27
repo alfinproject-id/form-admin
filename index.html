@@ -1,0 +1,1085 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendaftaran Admin Family Group</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e0e7ff 50%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+    /* Fallback jika CDN Tailwind terlambat/gagal dimuat */
+    .hidden {
+      display: none !important;
+    }
+    svg {
+      max-width: 100%;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <p class="text-sm font-bold text-slate-900 leading-tight truncate">Family Group Hub</p>
+          <p id="connectionStatus" class="text-[11px] text-emerald-600 font-medium hidden sm:block">Terhubung ke Database Online</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl shrink-0">
+        <button id="btnModePublic" onclick="switchMode('public')"
+          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          Isi Formulir
+        </button>
+        <button id="btnModeAdmin" onclick="requestAdminAccess()"
+          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Panel Pemilik</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Loading Banner -->
+    <div id="globalLoading" class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm mb-6">
+      <div class="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm font-medium text-slate-600">Memuat formulir dari server...</p>
+    </div>
+
+    <!-- ==================== PUBLIC FORM VIEW ==================== -->
+    <section id="viewPublic" class="hidden max-w-2xl mx-auto animate-fade-up">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-5">
+        <div class="h-3 bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600"></div>
+        <div class="p-6 sm:p-7">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+            Formulir Universal • 8 Family Group
+          </div>
+          <h1 id="publicFormTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2"></h1>
+          <p id="publicFormDesc" class="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line"></p>
+          <p class="text-xs text-rose-500 font-medium mt-4">* Menunjukkan pertanyaan wajib diisi</p>
+        </div>
+      </div>
+
+      <form id="publicForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+        <div id="publicQuestionsList" class="space-y-4"></div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <button id="btnSubmitForm" type="submit"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-lg shadow-indigo-200 transition-all active:scale-[0.99] disabled:opacity-60">
+            Kirim Pendaftaran
+          </button>
+          <button type="button" onclick="resetPublicForm()"
+            class="text-sm font-medium text-slate-500 hover:text-rose-600 transition-colors px-3 py-2">
+            Kosongkan formulir
+          </button>
+        </div>
+      </form>
+
+      <!-- Success Screen -->
+      <div id="publicSuccess" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center animate-fade-up">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Pendaftaran Terkirim!</h2>
+        <p id="successSummaryText" class="text-sm text-slate-600 max-w-md mx-auto mb-6"></p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button onclick="startAnotherSubmission()"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-all">
+            Kirim Jawaban Lain
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN / OWNER PANEL VIEW ==================== -->
+    <section id="viewAdmin" class="hidden animate-fade-up">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Panel Pemilik (Khusus Anda)</h2>
+            <p id="adminEmailDisplay" class="text-xs sm:text-sm text-slate-500">Login sebagai pemilik</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchMode('public')"
+              class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors">
+              Lihat Form Publik
+            </button>
+            <button onclick="logoutAdmin()"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold transition-colors">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-3 overflow-x-auto">
+          <button id="tabBuilder" onclick="switchAdminTab('builder')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
+            ✏️ Edit Pertanyaan
+          </button>
+          <button id="tabResponses" onclick="switchAdminTab('responses')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 flex items-center gap-2">
+            <span>📊 Hasil Jawaban</span>
+            <span id="responseCountBadge" class="px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-700 font-bold">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: FORM BUILDER -->
+      <div id="adminTabBuilder" class="space-y-4 max-w-3xl mx-auto">
+        <!-- Sticky Save Bar -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-xs sm:text-sm text-amber-800 font-medium">
+            Setelah selesai mengubah pertanyaan, klik tombol di kanan agar perubahan langsung tampil di HP semua pendaftar.
+          </p>
+          <button id="btnSaveConfig" onclick="saveFormConfigToSupabase()"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap transition-all disabled:opacity-60">
+            💾 Simpan Perubahan ke Online
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="h-2 bg-gradient-to-r from-indigo-600 to-violet-600"></div>
+          <div class="p-5 sm:p-6 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Judul Formulir</label>
+              <input id="editFormTitle" type="text" oninput="updateFormMeta()"
+                class="w-full text-xl font-bold text-slate-900 border-b-2 border-slate-200 focus:border-indigo-600 outline-none py-1.5 bg-transparent transition-colors" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Deskripsi Formulir</label>
+              <textarea id="editFormDesc" rows="2" oninput="updateFormMeta()"
+                class="w-full text-sm text-slate-600 border-b border-slate-200 focus:border-indigo-600 outline-none py-1.5 bg-transparent resize-none transition-colors"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="builderQuestionsList" class="space-y-4"></div>
+
+        <div class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-indigo-200 p-4 sm:p-5">
+          <p class="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-3">+ Tambah Pertanyaan Baru</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button onclick="addQuestion('short')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
+              <div class="text-sm font-semibold text-slate-800">Jawaban Singkat</div>
+              <div class="text-[11px] text-slate-500">Nama, WA, Username</div>
+            </button>
+            <button onclick="addQuestion('paragraph')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
+              <div class="text-sm font-semibold text-slate-800">Paragraf</div>
+              <div class="text-[11px] text-slate-500">Alasan / pengalaman</div>
+            </button>
+            <button onclick="addQuestion('radio')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
+              <div class="text-sm font-semibold text-slate-800">Pilihan Ganda</div>
+              <div class="text-[11px] text-slate-500">Pilih salah satu</div>
+            </button>
+            <button onclick="addQuestion('checkbox')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
+              <div class="text-sm font-semibold text-slate-800">Kotak Centang</div>
+              <div class="text-[11px] text-slate-500">Pilih lebih dari satu</div>
+            </button>
+            <button onclick="addQuestion('dropdown')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
+              <div class="text-sm font-semibold text-slate-800">Dropdown</div>
+              <div class="text-[11px] text-slate-500">Menu tarik-turun</div>
+            </button>
+            <button onclick="addQuestion('scale')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
+              <div class="text-sm font-semibold text-slate-800">Skala Linear</div>
+              <div class="text-[11px] text-slate-500">Rating 1 sampai 5</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: RESPONSES DASHBOARD -->
+      <div id="adminTabResponses" class="hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pendaftar</p>
+            <p id="statTotal" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Grup Terbanyak</p>
+            <p id="statTopGroup" class="text-xl font-bold text-indigo-700 mt-2 truncate">-</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-2">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aksi Data</p>
+            <div class="flex gap-2">
+              <button onclick="fetchResponsesFromSupabase(true)"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-all">
+                ↻ Refresh
+              </button>
+              <button onclick="exportResponsesCSV()"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all">
+                Export CSV
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h3 class="text-sm font-bold text-slate-900 mb-4">Sebaran Pendaftar per Family Group</h3>
+          <div id="groupDistributionBars" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="text-sm font-bold text-slate-900">Daftar Pendaftar Masuk</h3>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="filterGroupSelect" onchange="renderResponses()"
+                class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:border-indigo-500 outline-none">
+                <option value="ALL">Semua Family Group</option>
+              </select>
+              <input id="searchResponsesInput" type="text" oninput="renderResponses()" placeholder="Cari nama / jawaban..."
+                class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:border-indigo-500 outline-none" />
+            </div>
+          </div>
+          <div id="responsesTableContainer" class="overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Supabase Auth Login Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 animate-fade-up">
+      <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Login Panel Pemilik</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Masuk dengan email & password akun admin yang sudah Anda buat di Supabase.</p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email Admin</label>
+          <input id="loginEmail" type="email" required placeholder="admin@email.com"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" />
+        </div>
+        <p id="loginErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeLoginModal()"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+            Batal
+          </button>
+          <button id="btnLoginSubmit" type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold disabled:opacity-60">
+            Masuk
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Response Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Detail Pendaftar</h3>
+          <p id="detailTimestamp" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeDetailModal()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="detailContent" class="p-5 overflow-y-auto space-y-4"></div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
+        <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-slate-800 text-white text-sm font-semibold">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 animate-fade-up">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900 mb-2">Konfirmasi</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex gap-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-fade-up"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // Konfigurasi Supabase Project Anda
+    const SUPABASE_URL = 'https://ugpmyxotezvlwdkbxtrf.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_KwAXxSt44xkX0LSlf14YNg_iweqvmLI';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const FAMILY_GROUPS = [
+      'Friends Family',
+      'Friends Family 2',
+      'Jawa Family',
+      'Jawa Family 2',
+      'Jabar Family',
+      'Jabar Family 2',
+      'Bali Family',
+      'Bali Family 2'
+    ];
+
+    let state = {
+      session: null,
+      currentMode: 'public',
+      currentAdminTab: 'builder',
+      formMeta: {
+        title: 'Pendaftaran Admin Family Group',
+        description: 'Formulir pendaftaran resmi dan universal untuk seluruh 8 Family Group.'
+      },
+      questions: [],
+      responses: []
+    };
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatDateIndo(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    let _confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      _confirmCallback = onConfirm;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        if (_confirmCallback) _confirmCallback();
+        closeConfirmModal();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      _confirmCallback = null;
+    }
+
+    // ==================== SUPABASE DATA FUNCTIONS ====================
+    async function loadFormConfig() {
+      const { data, error } = await supabaseClient
+        .from('form_config')
+        .select('*')
+        .eq('id', 1)
+        .single();
+
+      document.getElementById('globalLoading').classList.add('hidden');
+
+      if (error || !data) {
+        document.getElementById('connectionStatus').textContent = 'Gagal terhubung ke database';
+        document.getElementById('connectionStatus').className = 'text-[11px] text-rose-600 font-medium hidden sm:block';
+        showToast('Gagal memuat konfigurasi formulir dari Supabase.');
+        console.error('Error loading form_config:', error);
+        return;
+      }
+
+      state.formMeta = {
+        title: data.title,
+        description: data.description
+      };
+      state.questions = Array.isArray(data.questions) ? data.questions : [];
+      document.getElementById('viewPublic').classList.remove('hidden');
+      renderPublicForm();
+    }
+
+    async function saveFormConfigToSupabase() {
+      const btn = document.getElementById('btnSaveConfig');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const { error } = await supabaseClient
+        .from('form_config')
+        .update({
+          title: state.formMeta.title,
+          description: state.formMeta.description,
+          questions: state.questions,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', 1);
+
+      btn.disabled = false;
+      btn.textContent = '💾 Simpan Perubahan ke Online';
+
+      if (error) {
+        showToast('Gagal menyimpan: ' + error.message);
+        console.error(error);
+        return;
+      }
+      showToast('Perubahan formulir berhasil disimpan online!');
+    }
+
+    async function fetchResponsesFromSupabase(showMsg = false) {
+      const { data, error } = await supabaseClient
+        .from('responses')
+        .select('*')
+        .order('submitted_at', { ascending: false });
+
+      if (error) {
+        showToast('Gagal memuat jawaban: ' + error.message);
+        console.error(error);
+        return;
+      }
+
+      state.responses = (data || []).map(row => ({
+        id: row.id,
+        submittedAt: formatDateIndo(row.submitted_at),
+        answers: row.answers || {}
+      }));
+
+      renderResponses();
+      if (showMsg) showToast('Data pendaftar diperbarui');
+    }
+
+    // ==================== AUTH & MODE SWITCHING ====================
+    function switchMode(mode) {
+      state.currentMode = mode;
+      const viewPublic = document.getElementById('viewPublic');
+      const viewAdmin = document.getElementById('viewAdmin');
+      const btnPublic = document.getElementById('btnModePublic');
+      const btnAdmin = document.getElementById('btnModeAdmin');
+
+      if (mode === 'public') {
+        viewPublic.classList.remove('hidden');
+        viewAdmin.classList.add('hidden');
+        btnPublic.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        renderPublicForm();
+      } else {
+        viewPublic.classList.add('hidden');
+        viewAdmin.classList.remove('hidden');
+        btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
+        btnPublic.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        if (state.session?.user?.email) {
+          document.getElementById('adminEmailDisplay').textContent = 'Login sebagai: ' + state.session.user.email;
+        }
+        switchAdminTab(state.currentAdminTab);
+        fetchResponsesFromSupabase(false);
+      }
+    }
+
+    async function requestAdminAccess() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        state.session = session;
+        switchMode('admin');
+      } else {
+        document.getElementById('loginErrorMsg').classList.add('hidden');
+        document.getElementById('loginModal').classList.remove('hidden');
+      }
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginErrorMsg');
+      const btn = document.getElementById('btnLoginSubmit');
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+      errEl.classList.add('hidden');
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+
+      if (error) {
+        errEl.textContent = 'Email atau password salah.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      state.session = data.session;
+      closeLoginModal();
+      showToast('Berhasil masuk ke Panel Pemilik');
+      switchMode('admin');
+    }
+
+    async function logoutAdmin() {
+      await supabaseClient.auth.signOut();
+      state.session = null;
+      state.responses = [];
+      switchMode('public');
+      showToast('Anda telah keluar dari Panel Pemilik');
+    }
+
+    function switchAdminTab(tab) {
+      state.currentAdminTab = tab;
+      ['builder', 'responses'].forEach(t => {
+        const panel = document.getElementById('adminTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+
+      if (tab === 'builder') renderBuilder();
+      if (tab === 'responses') fetchResponsesFromSupabase(false);
+    }
+
+    // ==================== RENDER PUBLIC FORM ====================
+    function renderPublicForm() {
+      document.getElementById('publicFormTitle').textContent = state.formMeta.title;
+      document.getElementById('publicFormDesc').textContent = state.formMeta.description;
+
+      const container = document.getElementById('publicQuestionsList');
+      container.innerHTML = '';
+
+      state.questions.forEach((q) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition-all hover:border-indigo-200';
+        const reqStar = q.required ? '<span class="text-rose-500 ml-1">*</span>' : '';
+        let fieldHtml = '';
+
+        if (q.type === 'short') {
+          fieldHtml = `<input type="text" name="${q.id}" ${q.required ? 'required' : ''} placeholder="Jawaban Anda"
+            class="w-full sm:w-3/4 px-0 py-2 border-b-2 border-slate-200 focus:border-indigo-600 outline-none text-sm text-slate-800 bg-transparent transition-colors" />`;
+        } else if (q.type === 'paragraph') {
+          fieldHtml = `<textarea name="${q.id}" rows="3" ${q.required ? 'required' : ''} placeholder="Tuliskan jawaban lengkap Anda..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm text-slate-800 bg-slate-50/50 transition-all"></textarea>`;
+        } else if (q.type === 'dropdown') {
+          const opts = (q.options || []).map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
+          fieldHtml = `<select name="${q.id}" ${q.required ? 'required' : ''}
+            class="w-full sm:w-3/4 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white">
+            <option value="">-- Pilih salah satu --</option>${opts}</select>`;
+        } else if (q.type === 'radio') {
+          fieldHtml = `<div class="space-y-2.5">${(q.options || []).map(opt => `
+            <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 hover:bg-indigo-50/50 hover:border-indigo-200 cursor-pointer transition-all">
+              <input type="radio" name="${q.id}" value="${escapeHtml(opt)}" ${q.required ? 'required' : ''} class="w-4 h-4 accent-indigo-600" />
+              <span class="text-sm text-slate-700">${escapeHtml(opt)}</span>
+            </label>`).join('')}</div>`;
+        } else if (q.type === 'checkbox') {
+          fieldHtml = `<div class="space-y-2.5">${(q.options || []).map(opt => `
+            <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 hover:bg-indigo-50/50 hover:border-indigo-200 cursor-pointer transition-all">
+              <input type="checkbox" name="${q.id}" value="${escapeHtml(opt)}" class="w-4 h-4 rounded accent-indigo-600" />
+              <span class="text-sm text-slate-700">${escapeHtml(opt)}</span>
+            </label>`).join('')}</div>`;
+        } else if (q.type === 'scale') {
+          const minLbl = escapeHtml(q.scaleMinLabel || 'Kurang');
+          const maxLbl = escapeHtml(q.scaleMaxLabel || 'Sangat');
+          const circles = [1, 2, 3, 4, 5].map(n => `
+            <label class="flex flex-col items-center gap-1.5 cursor-pointer group">
+              <span class="text-xs font-semibold text-slate-500 group-hover:text-indigo-600">${n}</span>
+              <input type="radio" name="${q.id}" value="${n}" ${q.required ? 'required' : ''} class="w-5 h-5 accent-indigo-600 cursor-pointer" />
+            </label>`).join('');
+          fieldHtml = `<div class="flex items-center justify-between gap-2 max-w-md pt-2">
+            <span class="text-xs text-slate-500 hidden sm:inline">${minLbl}</span>
+            <div class="flex items-center justify-between flex-1 px-2 sm:px-4">${circles}</div>
+            <span class="text-xs text-slate-500 hidden sm:inline">${maxLbl}</span>
+          </div>`;
+        }
+
+        card.innerHTML = `
+          <div class="mb-3.5">
+            <span class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">${escapeHtml(q.label)}${reqStar}</span>
+          </div>
+          ${fieldHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function resetPublicForm() {
+      document.getElementById('publicForm').reset();
+      showToast('Formulir dikosongkan');
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const formEl = document.getElementById('publicForm');
+      const formData = new FormData(formEl);
+      const answers = {};
+
+      for (const q of state.questions) {
+        if (q.type === 'checkbox') {
+          const vals = formData.getAll(q.id);
+          if (q.required && vals.length === 0) {
+            showToast(`Pertanyaan "${q.label}" wajib dipilih minimal satu.`);
+            return;
+          }
+          answers[q.id] = vals;
+        } else {
+          answers[q.id] = formData.get(q.id) || '';
+        }
+      }
+
+      const submitBtn = document.getElementById('btnSubmitForm');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Mengirim...';
+
+      const { error } = await supabaseClient
+        .from('responses')
+        .insert([{ answers }]);
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Kirim Pendaftaran';
+
+      if (error) {
+        showToast('Gagal mengirim: ' + error.message);
+        console.error(error);
+        return;
+      }
+
+      const groupAns = answers['q_group'] || 'Family Group';
+      const nameAns = answers['q_nama'] || 'Pendaftar';
+
+      document.getElementById('successSummaryText').textContent =
+        `Terima kasih, ${nameAns}. Pendaftaran Anda sebagai calon admin untuk ${groupAns} sudah tersimpan dengan aman dan siap ditinjau oleh pemilik.`;
+
+      formEl.classList.add('hidden');
+      document.getElementById('publicSuccess').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startAnotherSubmission() {
+      document.getElementById('publicForm').reset();
+      document.getElementById('publicSuccess').classList.add('hidden');
+      document.getElementById('publicForm').classList.remove('hidden');
+    }
+
+    // ==================== RENDER FORM BUILDER ====================
+    function updateFormMeta() {
+      state.formMeta.title = document.getElementById('editFormTitle').value;
+      state.formMeta.description = document.getElementById('editFormDesc').value;
+    }
+
+    function renderBuilder() {
+      document.getElementById('editFormTitle').value = state.formMeta.title;
+      document.getElementById('editFormDesc').value = state.formMeta.description;
+
+      const list = document.getElementById('builderQuestionsList');
+      list.innerHTML = '';
+
+      state.questions.forEach((q, idx) => {
+        const hasOptions = ['radio', 'checkbox', 'dropdown'].includes(q.type);
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4 transition-all hover:border-indigo-300';
+
+        const typeOptions = [
+          { v: 'short', t: 'Jawaban Singkat' },
+          { v: 'paragraph', t: 'Paragraf' },
+          { v: 'radio', t: 'Pilihan Ganda' },
+          { v: 'checkbox', t: 'Kotak Centang' },
+          { v: 'dropdown', t: 'Dropdown' },
+          { v: 'scale', t: 'Skala Linear (1-5)' }
+        ].map(o => `<option value="${o.v}" ${q.type === o.v ? 'selected' : ''}>${o.t}</option>`).join('');
+
+        let optionsHtml = '';
+        if (hasOptions) {
+          optionsHtml = `
+            <div class="space-y-2 pt-1">
+              <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pilihan Jawaban</p>
+              ${(q.options || []).map((opt, optIdx) => `
+                <div class="flex items-center gap-2">
+                  <span class="text-slate-400 text-xs w-5 text-center">${q.type === 'checkbox' ? '☐' : (q.type === 'dropdown' ? optIdx + 1 + '.' : '○')}</span>
+                  <input type="text" value="${escapeHtml(opt)}"
+                    oninput="updateOption(${idx}, ${optIdx}, this.value)"
+                    class="flex-1 px-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:border-indigo-500 outline-none" />
+                  <button onclick="removeOption(${idx}, ${optIdx})" title="Hapus opsi"
+                    class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors">
+                    ✕
+                  </button>
+                </div>
+              `).join('')}
+              <button onclick="addOption(${idx})"
+                class="mt-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded-lg hover:bg-indigo-50 transition-colors">
+                + Tambah opsi
+              </button>
+            </div>
+          `;
+        } else if (q.type === 'scale') {
+          optionsHtml = `
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="text-[11px] font-semibold text-slate-400">Label Angka 1</label>
+                <input type="text" value="${escapeHtml(q.scaleMinLabel || 'Kurang')}"
+                  oninput="state.questions[${idx}].scaleMinLabel = this.value"
+                  class="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg mt-1 outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-400">Label Angka 5</label>
+                <input type="text" value="${escapeHtml(q.scaleMaxLabel || 'Sangat')}"
+                  oninput="state.questions[${idx}].scaleMaxLabel = this.value"
+                  class="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg mt-1 outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" value="${escapeHtml(q.label)}" placeholder="Tulis pertanyaan..."
+              oninput="state.questions[${idx}].label = this.value"
+              class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:bg-white outline-none text-sm font-semibold text-slate-800 transition-all" />
+            <select onchange="changeQuestionType(${idx}, this.value)"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 outline-none focus:border-indigo-600">
+              ${typeOptions}
+            </select>
+          </div>
+          ${optionsHtml}
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1">
+              <button onclick="moveQuestion(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30">↑</button>
+              <button onclick="moveQuestion(${idx}, 1)" ${idx === state.questions.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30">↓</button>
+              <button onclick="duplicateQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Duplikat</button>
+              <button onclick="deleteQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <span class="text-xs font-semibold text-slate-600">Wajib diisi</span>
+              <input type="checkbox" ${q.required ? 'checked' : ''}
+                onchange="state.questions[${idx}].required = this.checked"
+                class="w-4 h-4 accent-indigo-600 cursor-pointer" />
+            </label>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addQuestion(type) {
+      const hasOpts = ['radio', 'checkbox', 'dropdown'].includes(type);
+      state.questions.push({
+        id: 'q_' + Date.now(),
+        type,
+        label: 'Pertanyaan baru',
+        required: false,
+        options: hasOpts ? ['Opsi 1', 'Opsi 2'] : [],
+        scaleMinLabel: type === 'scale' ? 'Kurang' : undefined,
+        scaleMaxLabel: type === 'scale' ? 'Sangat' : undefined
+      });
+      renderBuilder();
+      showToast('Pertanyaan baru ditambahkan (jangan lupa klik Simpan)');
+    }
+
+    function changeQuestionType(idx, newType) {
+      const q = state.questions[idx];
+      q.type = newType;
+      if (['radio', 'checkbox', 'dropdown'].includes(newType) && (!q.options || q.options.length === 0)) {
+        q.options = ['Opsi 1', 'Opsi 2'];
+      }
+      renderBuilder();
+    }
+
+    function updateOption(qIdx, optIdx, val) {
+      state.questions[qIdx].options[optIdx] = val;
+    }
+
+    function addOption(qIdx) {
+      state.questions[qIdx].options.push('Opsi ' + (state.questions[qIdx].options.length + 1));
+      renderBuilder();
+    }
+
+    function removeOption(qIdx, optIdx) {
+      if (state.questions[qIdx].options.length <= 1) {
+        showToast('Minimal harus ada 1 pilihan jawaban.');
+        return;
+      }
+      state.questions[qIdx].options.splice(optIdx, 1);
+      renderBuilder();
+    }
+
+    function moveQuestion(idx, dir) {
+      const newIdx = idx + dir;
+      if (newIdx < 0 || newIdx >= state.questions.length) return;
+      const temp = state.questions[idx];
+      state.questions[idx] = state.questions[newIdx];
+      state.questions[newIdx] = temp;
+      renderBuilder();
+    }
+
+    function duplicateQuestion(idx) {
+      const clone = JSON.parse(JSON.stringify(state.questions[idx]));
+      clone.id = 'q_' + Date.now();
+      clone.label = clone.label + ' (Salinan)';
+      delete clone.isGroupQuestion;
+      state.questions.splice(idx + 1, 0, clone);
+      renderBuilder();
+      showToast('Pertanyaan diduplikat');
+    }
+
+    function deleteQuestion(idx) {
+      if (state.questions.length <= 1) {
+        showToast('Formulir minimal harus memiliki 1 pertanyaan.');
+        return;
+      }
+      state.questions.splice(idx, 1);
+      renderBuilder();
+      showToast('Pertanyaan dihapus (klik Simpan untuk menerapkan)');
+    }
+
+    // ==================== RENDER RESPONSES DASHBOARD ====================
+    function populateGroupFilter() {
+      const select = document.getElementById('filterGroupSelect');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="ALL">Semua Family Group</option>' +
+        FAMILY_GROUPS.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      select.value = currentVal || 'ALL';
+    }
+
+    function renderResponses() {
+      document.getElementById('responseCountBadge').textContent = state.responses.length;
+      populateGroupFilter();
+
+      const total = state.responses.length;
+      document.getElementById('statTotal').textContent = total;
+
+      const counts = {};
+      FAMILY_GROUPS.forEach(g => counts[g] = 0);
+      state.responses.forEach(r => {
+        const g = r.answers['q_group'];
+        if (g) counts[g] = (counts[g] || 0) + 1;
+      });
+
+      let topGroup = '-';
+      let maxCount = 0;
+      Object.entries(counts).forEach(([g, c]) => {
+        if (c > maxCount) {
+          maxCount = c;
+          topGroup = `${g} (${c})`;
+        }
+      });
+      document.getElementById('statTopGroup').textContent = topGroup;
+
+      const barsEl = document.getElementById('groupDistributionBars');
+      barsEl.innerHTML = FAMILY_GROUPS.map(g => {
+        const c = counts[g] || 0;
+        const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs font-medium mb-1">
+              <span class="text-slate-700">${escapeHtml(g)}</span>
+              <span class="text-slate-500 font-semibold">${c} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const selectedGroup = document.getElementById('filterGroupSelect').value;
+      const searchQ = document.getElementById('searchResponsesInput').value.trim().toLowerCase();
+
+      const filtered = state.responses.filter(r => {
+        const matchGroup = selectedGroup === 'ALL' || r.answers['q_group'] === selectedGroup;
+        if (!matchGroup) return false;
+        if (!searchQ) return true;
+        const combined = Object.values(r.answers).flat().join(' ').toLowerCase();
+        return combined.includes(searchQ);
+      });
+
+      const tableContainer = document.getElementById('responsesTableContainer');
+      if (filtered.length === 0) {
+        tableContainer.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">Belum ada data pendaftaran yang masuk.</div>`;
+        return;
+      }
+
+      const rows = filtered.map(r => {
+        const group = r.answers['q_group'] || '-';
+        const nama = r.answers['q_nama'] || '-';
+        const wa = r.answers['q_wa'] || '-';
+        return `
+          <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition-colors">
+            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(r.submittedAt)}</td>
+            <td class="px-4 py-3">
+              <span class="inline-flex px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold whitespace-nowrap">${escapeHtml(group)}</span>
+            </td>
+            <td class="px-4 py-3 text-sm font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(nama)}</td>
+            <td class="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">${escapeHtml(wa)}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="viewResponseDetail('${r.id}')"
+                class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                Detail
+              </button>
+              <button onclick="deleteResponse('${r.id}')"
+                class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tableContainer.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Waktu</th>
+              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Family Group</th>
+              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Nama</th>
+              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase">WhatsApp</th>
+              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function viewResponseDetail(id) {
+      const r = state.responses.find(item => item.id === id);
+      if (!r) return;
+      document.getElementById('detailTimestamp').textContent = 'Dikirim pada: ' + r.submittedAt;
+      const content = document.getElementById('detailContent');
+      content.innerHTML = state.questions.map(q => {
+        const val = r.answers[q.id];
+        const formatted = Array.isArray(val) ? (val.length ? val.join(', ') : '-') : (val || '-');
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-xs font-semibold text-slate-500 mb-1">${escapeHtml(q.label)}</p>
+            <p class="text-sm font-medium text-slate-900 whitespace-pre-line">${escapeHtml(formatted)}</p>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function deleteResponse(id) {
+      openConfirmModal('Hapus Jawaban', 'Yakin ingin menghapus data pendaftar ini secara permanen?', async () => {
+        const { error } = await supabaseClient
+          .from('responses')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          showToast('Gagal menghapus: ' + error.message);
+          return;
+        }
+        state.responses = state.responses.filter(r => r.id !== id);
+        renderResponses();
+        showToast('Data pendaftar dihapus permanen');
+      });
+    }
+
+    function exportResponsesCSV() {
+      if (state.responses.length === 0) {
+        showToast('Belum ada data untuk diunduh.');
+        return;
+      }
+      const headers = ['Waktu Kirim', ...state.questions.map(q => q.label)];
+      const escapeCSV = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+      const lines = [headers.map(escapeCSV).join(',')];
+      state.responses.forEach(r => {
+        const row = [r.submittedAt, ...state.questions.map(q => {
+          const val = r.answers[q.id];
+          return Array.isArray(val) ? val.join('; ') : val;
+        })];
+        lines.push(row.map(escapeCSV).join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pendaftaran_admin_family_group.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh!');
+    }
+
+    // Inisialisasi
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFormConfig();
+    });
+  </script>
+</body>
+</html>
