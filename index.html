@@ -9,6 +9,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Supabase JS Client v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- FingerprintJS v4 -->
+  <script src="https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@4/dist/fp.min.js"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,6 +21,7 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
+            display: ['Inter', 'sans-serif'],
           },
         },
       },
@@ -27,8 +30,13 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #f1f5f9 0%, #e0e7ff 50%, #f8fafc 100%);
+      background-color: #faf7f2;
+      background-image: radial-gradient(circle at 12% 10%, rgba(234, 88, 12, 0.06), transparent 36%),
+                        radial-gradient(circle at 88% 8%, rgba(180, 83, 9, 0.05), transparent 34%);
       min-height: 100vh;
+    }
+    .font-display {
+      font-family: 'Inter', sans-serif;
     }
     /* Fallback jika CDN Tailwind terlambat/gagal dimuat */
     .hidden {
@@ -49,191 +57,278 @@
       height: 6px;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #d6d3d1;
       border-radius: 9999px;
+    }
+    /* Custom Radio, Checkbox, Scale & Toggle UI (Warm Terracotta Theme) */
+    .ui-radio-input:checked + .ui-radio-card {
+      border-color: #ea580c;
+      background-color: #fff7ed;
+      color: #9a3412;
+      box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.25);
+    }
+    .ui-radio-input:checked + .ui-radio-card .ui-radio-circle {
+      border-color: #ea580c;
+      background-color: #ffffff;
+    }
+    .ui-radio-input:checked + .ui-radio-card .ui-radio-dot {
+      transform: scale(1);
+    }
+    .ui-checkbox-input:checked + .ui-checkbox-card {
+      border-color: #ea580c;
+      background-color: #fff7ed;
+      color: #9a3412;
+      box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.25);
+    }
+    .ui-checkbox-input:checked + .ui-checkbox-card .ui-checkbox-box {
+      border-color: #ea580c;
+      background-color: #ea580c;
+    }
+    .ui-checkbox-input:checked + .ui-checkbox-card .ui-checkbox-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .ui-scale-input:checked + .ui-scale-btn {
+      background-color: #ea580c;
+      border-color: #ea580c;
+      color: #ffffff;
+      box-shadow: 0 8px 18px -4px rgba(234, 88, 12, 0.42);
+      transform: translateY(-2px);
+    }
+    .ui-toggle-input:checked + .ui-toggle-track {
+      background-color: #ea580c;
+    }
+    .ui-toggle-input:checked + .ui-toggle-track .ui-toggle-thumb {
+      transform: translateX(18px);
     }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-stone-900 antialiased">
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <!-- Minimalist Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[#faf7f2]/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-stone-900 text-orange-400 flex items-center justify-center shrink-0 shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
         </div>
         <div class="truncate">
-          <p class="text-sm font-bold text-slate-900 leading-tight truncate">Family Group Hub</p>
-          <p id="connectionStatus" class="text-[11px] text-emerald-600 font-medium hidden sm:block">Terhubung ke Database Online</p>
+          <p class="font-display text-base font-bold text-stone-900 leading-tight truncate">Family Group Hub</p>
+          <p id="connectionStatus" class="text-[11px] text-orange-700 font-medium hidden sm:flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+            Online & Terverifikasi
+          </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl shrink-0">
+      <div class="flex items-center gap-1 bg-stone-200/70 p-1 rounded-full shrink-0">
         <button id="btnModePublic" onclick="switchMode('public')"
-          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
-          Isi Formulir
+          class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-stone-900 text-white shadow-sm">
+          Formulir
         </button>
         <button id="btnModeAdmin" onclick="requestAdminAccess()"
-          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
-          <span>Panel Pemilik</span>
+          <span>Pemilik</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
     <!-- Loading Banner -->
-    <div id="globalLoading" class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm mb-6">
-      <div class="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
-      <p class="text-sm font-medium text-slate-600">Memuat formulir dari server...</p>
+    <div id="globalLoading" class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 p-10 text-center shadow-sm mb-6">
+      <div class="w-9 h-9 border-4 border-orange-100 border-t-orange-600 rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm font-medium text-stone-600">Menyiapkan halaman pendaftaran...</p>
     </div>
 
-    <!-- ==================== PUBLIC FORM VIEW ==================== -->
-    <section id="viewPublic" class="hidden max-w-2xl mx-auto animate-fade-up">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-5">
-        <div class="h-3 bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600"></div>
-        <div class="p-6 sm:p-7">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-3">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
-            Formulir Universal • 8 Family Group
+    <!-- ==================== PUBLIC FORM VIEW (EDITORIAL SPLIT LAYOUT) ==================== -->
+    <section id="viewPublic" class="hidden animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+
+        <!-- Left Sticky Info Sidebar -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
+          <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 shadow-sm">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/70 text-orange-700 text-xs font-semibold mb-4">
+              <span class="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+              Open Recruitment
+            </span>
+
+            <h1 id="publicFormTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight leading-tight mb-3"></h1>
+            <p id="publicFormDesc" class="text-sm text-stone-600 leading-relaxed whitespace-pre-line"></p>
+
+            <!-- Live Progress Card -->
+            <div class="mt-6 pt-5 border-t border-stone-100">
+              <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                <span id="progressLabel" class="text-stone-500">Progres Pengisian</span>
+                <span id="progressPercent" class="text-orange-600 font-bold">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-stone-100 overflow-hidden">
+                <div id="progressBarFill" class="h-full rounded-full bg-orange-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Security Note -->
+            <div class="mt-5 p-3.5 rounded-2xl bg-[#faf7f2] border border-stone-200/70 flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-orange-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <p class="text-[11px] sm:text-xs text-stone-600 leading-relaxed">
+                Sistem dibatasi <strong class="text-stone-900">1x pengiriman per perangkat</strong>. Jawaban hanya dapat dilihat oleh pemilik.
+              </p>
+            </div>
           </div>
-          <h1 id="publicFormTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2"></h1>
-          <p id="publicFormDesc" class="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line"></p>
-          <p class="text-xs text-rose-500 font-medium mt-4">* Menunjukkan pertanyaan wajib diisi</p>
-        </div>
-      </div>
 
-      <form id="publicForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
-        <div id="publicQuestionsList" class="space-y-4"></div>
+          <!-- Group Directory Pills (Desktop emphasis) -->
+          <div class="hidden lg:block bg-stone-900 text-stone-100 rounded-3xl p-5 shadow-md">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-orange-400 mb-3">8 Family Group Tersedia</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium">Friends Family</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium">Friends Family 2</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium">Jawa Family</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium">Jawa Family 2</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium">Jabar Family</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium">Jabar Family 2</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium">Bali Family</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium">Bali Family 2</span>
+            </div>
+          </div>
+        </aside>
 
-        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <button id="btnSubmitForm" type="submit"
-            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-lg shadow-indigo-200 transition-all active:scale-[0.99] disabled:opacity-60">
-            Kirim Pendaftaran
-          </button>
-          <button type="button" onclick="resetPublicForm()"
-            class="text-sm font-medium text-slate-500 hover:text-rose-600 transition-colors px-3 py-2">
-            Kosongkan formulir
-          </button>
-        </div>
-      </form>
+        <!-- Right Form Content Column -->
+        <div class="lg:col-span-8">
+          <form id="publicForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <div id="publicQuestionsList" class="space-y-4"></div>
 
-      <!-- Success Screen -->
-      <div id="publicSuccess" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center animate-fade-up">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
-          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <h2 class="text-2xl font-bold text-slate-900 mb-2">Pendaftaran Terkirim!</h2>
-        <p id="successSummaryText" class="text-sm text-slate-600 max-w-md mx-auto mb-6"></p>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button onclick="startAnotherSubmission()"
-            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-all">
-            Kirim Jawaban Lain
-          </button>
+            <!-- Submit Action Card -->
+            <div class="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p class="text-xs text-stone-500 font-medium text-center sm:text-left">
+                <span class="text-orange-600 font-bold">*</span> Wajib diisi sebelum mengirim pendaftaran.
+              </p>
+              <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                <button type="button" onclick="resetPublicForm()"
+                  class="px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold text-stone-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                  Reset
+                </button>
+                <button id="btnSubmitForm" type="submit"
+                  class="flex-1 sm:flex-none px-7 py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-lg shadow-orange-600/20 transition-all active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2">
+                  <span>Kirim Pendaftaran</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Success Screen -->
+          <div id="publicSuccess" class="hidden bg-white rounded-3xl shadow-sm border border-stone-200 p-8 sm:p-12 text-center animate-fade-up">
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center mb-5">
+              <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mb-2">Pendaftaran Terkirim!</h2>
+            <p id="successSummaryText" class="text-sm sm:text-base text-stone-600 max-w-md mx-auto leading-relaxed mb-6"></p>
+            <p class="text-xs text-stone-400 font-medium">1 perangkat hanya dapat mengisi 1 kali. Hubungi pemilik jika perlu mengisi ulang.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== ADMIN / OWNER PANEL VIEW ==================== -->
     <section id="viewAdmin" class="hidden animate-fade-up">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
           <div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Panel Pemilik (Khusus Anda)</h2>
-            <p id="adminEmailDisplay" class="text-xs sm:text-sm text-slate-500">Login sebagai pemilik</p>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-orange-600 mb-1">Dashboard Admin</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">Panel Pemilik</h2>
+            <p id="adminEmailDisplay" class="text-xs sm:text-sm text-stone-500 mt-0.5">Login sebagai pemilik</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="switchMode('public')"
-              class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors">
-              Lihat Form Publik
+              class="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold transition-colors">
+              Lihat Form
             </button>
             <button onclick="logoutAdmin()"
-              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold transition-colors">
+              class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 hover:text-rose-600 text-stone-600 text-xs font-bold transition-colors">
               Keluar
             </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-3 overflow-x-auto">
+        <div class="flex items-center gap-2 pt-4 overflow-x-auto">
           <button id="tabBuilder" onclick="switchAdminTab('builder')"
-            class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
-            ✏️ Edit Pertanyaan
+            class="px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-stone-900 text-white shadow-sm">
+            Edit Pertanyaan
           </button>
           <button id="tabResponses" onclick="switchAdminTab('responses')"
-            class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 flex items-center gap-2">
-            <span>📊 Hasil Jawaban</span>
-            <span id="responseCountBadge" class="px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-700 font-bold">0</span>
+            class="px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all text-stone-600 hover:bg-stone-100 flex items-center gap-2">
+            <span>Hasil Jawaban</span>
+            <span id="responseCountBadge" class="px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-800 font-extrabold">0</span>
           </button>
         </div>
       </div>
 
       <!-- SUB-TAB 1: FORM BUILDER -->
       <div id="adminTabBuilder" class="space-y-4 max-w-3xl mx-auto">
-        <!-- Sticky Save Bar -->
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p class="text-xs sm:text-sm text-amber-800 font-medium">
-            Setelah selesai mengubah pertanyaan, klik tombol di kanan agar perubahan langsung tampil di HP semua pendaftar.
+        <div class="bg-stone-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-md">
+          <p class="text-xs sm:text-sm text-stone-200 font-medium text-center sm:text-left">
+            Setelah mengubah pertanyaan, klik simpan agar perubahan langsung tampil untuk semua pendaftar.
           </p>
           <button id="btnSaveConfig" onclick="saveFormConfigToSupabase()"
-            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap transition-all disabled:opacity-60">
-            💾 Simpan Perubahan ke Online
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap transition-all disabled:opacity-60">
+            Simpan ke Online
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="h-2 bg-gradient-to-r from-indigo-600 to-violet-600"></div>
-          <div class="p-5 sm:p-6 space-y-3">
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Judul Formulir</label>
-              <input id="editFormTitle" type="text" oninput="updateFormMeta()"
-                class="w-full text-xl font-bold text-slate-900 border-b-2 border-slate-200 focus:border-indigo-600 outline-none py-1.5 bg-transparent transition-colors" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Deskripsi Formulir</label>
-              <textarea id="editFormDesc" rows="2" oninput="updateFormMeta()"
-                class="w-full text-sm text-slate-600 border-b border-slate-200 focus:border-indigo-600 outline-none py-1.5 bg-transparent resize-none transition-colors"></textarea>
-            </div>
+        <div class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-4">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Judul Formulir</label>
+            <input id="editFormTitle" type="text" oninput="updateFormMeta()"
+              class="w-full font-display text-xl font-bold text-stone-900 px-3.5 py-2.5 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white outline-none transition-all" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Deskripsi Formulir</label>
+            <textarea id="editFormDesc" rows="2" oninput="updateFormMeta()"
+              class="w-full text-sm text-stone-600 px-3.5 py-2.5 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white outline-none resize-none transition-all"></textarea>
           </div>
         </div>
 
         <div id="builderQuestionsList" class="space-y-4"></div>
 
-        <div class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-indigo-200 p-4 sm:p-5">
-          <p class="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-3">+ Tambah Pertanyaan Baru</p>
+        <div class="bg-white rounded-3xl shadow-sm border-2 border-dashed border-stone-300 p-5">
+          <p class="text-xs font-bold text-orange-700 uppercase tracking-wider mb-3">+ Tambah Pertanyaan Baru</p>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            <button onclick="addQuestion('short')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
-              <div class="text-sm font-semibold text-slate-800">Jawaban Singkat</div>
-              <div class="text-[11px] text-slate-500">Nama, WA, Username</div>
+            <button onclick="addQuestion('short')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Jawaban Singkat</div>
+              <div class="text-[11px] text-stone-500">Nama, WA, Username</div>
             </button>
-            <button onclick="addQuestion('paragraph')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
-              <div class="text-sm font-semibold text-slate-800">Paragraf</div>
-              <div class="text-[11px] text-slate-500">Alasan / pengalaman</div>
+            <button onclick="addQuestion('paragraph')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Paragraf</div>
+              <div class="text-[11px] text-stone-500">Alasan / pengalaman</div>
             </button>
-            <button onclick="addQuestion('radio')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
-              <div class="text-sm font-semibold text-slate-800">Pilihan Ganda</div>
-              <div class="text-[11px] text-slate-500">Pilih salah satu</div>
+            <button onclick="addQuestion('radio')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Pilihan Ganda</div>
+              <div class="text-[11px] text-stone-500">Pilih salah satu</div>
             </button>
-            <button onclick="addQuestion('checkbox')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
-              <div class="text-sm font-semibold text-slate-800">Kotak Centang</div>
-              <div class="text-[11px] text-slate-500">Pilih lebih dari satu</div>
+            <button onclick="addQuestion('checkbox')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Kotak Centang</div>
+              <div class="text-[11px] text-stone-500">Pilih lebih dari satu</div>
             </button>
-            <button onclick="addQuestion('dropdown')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
-              <div class="text-sm font-semibold text-slate-800">Dropdown</div>
-              <div class="text-[11px] text-slate-500">Menu tarik-turun</div>
+            <button onclick="addQuestion('dropdown')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Dropdown</div>
+              <div class="text-[11px] text-stone-500">Menu tarik-turun</div>
             </button>
-            <button onclick="addQuestion('scale')" class="p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left transition-all">
-              <div class="text-sm font-semibold text-slate-800">Skala Linear</div>
-              <div class="text-[11px] text-slate-500">Rating 1 sampai 5</div>
+            <button onclick="addQuestion('scale')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Skala Linear</div>
+              <div class="text-[11px] text-stone-500">Rating 1 sampai 5</div>
             </button>
           </div>
         </div>
@@ -242,44 +337,55 @@
       <!-- SUB-TAB 2: RESPONSES DASHBOARD -->
       <div id="adminTabResponses" class="hidden space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pendaftar</p>
-            <p id="statTotal" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5">
+            <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Total Pendaftar</p>
+            <p id="statTotal" class="font-display text-4xl font-extrabold text-stone-900 mt-1">0</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Grup Terbanyak</p>
-            <p id="statTopGroup" class="text-xl font-bold text-indigo-700 mt-2 truncate">-</p>
+          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5">
+            <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Grup Terbanyak</p>
+            <p id="statTopGroup" class="font-display text-xl font-bold text-orange-700 mt-2 truncate">-</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-2">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aksi Data</p>
+          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 flex flex-col justify-between gap-2">
+            <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Aksi Data</p>
             <div class="flex gap-2">
               <button onclick="fetchResponsesFromSupabase(true)"
-                class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-all">
+                class="flex-1 py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-all">
                 ↻ Refresh
               </button>
               <button onclick="exportResponsesCSV()"
-                class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all">
+                class="flex-1 py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all">
                 Export CSV
               </button>
             </div>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-          <h3 class="text-sm font-bold text-slate-900 mb-4">Sebaran Pendaftar per Family Group</h3>
-          <div id="groupDistributionBars" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3"></div>
+        <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6">
+          <h3 class="font-display text-base font-bold text-stone-900 mb-4">Sebaran Pendaftar per Family Group</h3>
+          <div id="groupDistributionBars" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5"></div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 class="text-sm font-bold text-slate-900">Daftar Pendaftar Masuk</h3>
+        <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-display text-base font-bold text-stone-900">Daftar Pendaftar Masuk</h3>
             <div class="flex flex-col sm:flex-row gap-2">
-              <select id="filterGroupSelect" onchange="renderResponses()"
-                class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:border-indigo-500 outline-none">
-                <option value="ALL">Semua Family Group</option>
-              </select>
+              <!-- Custom Dropdown Filter Group -->
+              <div class="custom-dropdown relative min-w-[190px]" id="dd-wrapper-filterGroup">
+                <input type="hidden" id="filterGroupSelect" value="ALL" />
+                <button type="button" id="dd-btn-filterGroup" onclick="toggleCustomDropdown('filterGroup')"
+                  class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-[#faf7f2] hover:border-orange-500 text-xs sm:text-sm text-stone-700 font-semibold transition-all outline-none">
+                  <span id="dd-label-filterGroup" class="truncate">Semua Family Group</span>
+                  <svg id="dd-chevron-filterGroup" class="w-4 h-4 text-stone-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="dd-menu-filterGroup"
+                  class="hidden absolute left-0 right-0 mt-1.5 z-40 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden max-h-60 overflow-y-auto animate-fade-up">
+                  <div id="dd-options-filterGroup" class="py-1"></div>
+                </div>
+              </div>
               <input id="searchResponsesInput" type="text" oninput="renderResponses()" placeholder="Cari nama / jawaban..."
-                class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:border-indigo-500 outline-none" />
+                class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs sm:text-sm bg-[#faf7f2] focus:border-orange-500 outline-none" />
             </div>
           </div>
           <div id="responsesTableContainer" class="overflow-x-auto"></div>
@@ -291,34 +397,34 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- Supabase Auth Login Modal -->
-  <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 animate-fade-up">
-      <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4">
+  <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-sm w-full p-6 sm:p-7 animate-fade-up">
+      <div class="w-12 h-12 rounded-2xl bg-stone-900 text-orange-400 flex items-center justify-center mb-4">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
       </div>
-      <h3 class="text-lg font-bold text-slate-900">Login Panel Pemilik</h3>
-      <p class="text-xs text-slate-500 mt-1 mb-4">Masuk dengan email & password akun admin yang sudah Anda buat di Supabase.</p>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+      <h3 class="font-display text-lg font-bold text-stone-900">Login Panel Pemilik</h3>
+      <p class="text-xs text-stone-500 mt-1 mb-5">Masuk dengan email & password akun admin yang terdaftar di Supabase.</p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Email Admin</label>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Email Admin</label>
           <input id="loginEmail" type="email" required placeholder="admin@email.com"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" />
+            class="w-full px-4 py-2.5 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white outline-none text-sm transition-all" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <label class="block text-xs font-bold text-stone-600 mb-1">Password</label>
           <input id="loginPassword" type="password" required placeholder="••••••••"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" />
+            class="w-full px-4 py-2.5 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white outline-none text-sm transition-all" />
         </div>
-        <p id="loginErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
+        <p id="loginErrorMsg" class="hidden text-xs text-rose-600 font-semibold"></p>
         <div class="flex gap-2 pt-1">
           <button type="button" onclick="closeLoginModal()"
-            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+            class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">
             Batal
           </button>
           <button id="btnLoginSubmit" type="submit"
-            class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold disabled:opacity-60">
+            class="flex-1 py-2.5 rounded-xl bg-stone-900 hover:bg-orange-600 text-white text-sm font-bold disabled:opacity-60 transition-colors">
             Masuk
           </button>
         </div>
@@ -327,22 +433,22 @@
   </div>
 
   <!-- Response Detail Modal -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden animate-fade-up">
-      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="p-5 border-b border-stone-100 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Detail Pendaftar</h3>
-          <p id="detailTimestamp" class="text-xs text-slate-500 mt-0.5"></p>
+          <h3 class="font-display text-base font-bold text-stone-900">Detail Pendaftar</h3>
+          <p id="detailTimestamp" class="text-xs text-stone-500 mt-0.5 break-all"></p>
         </div>
-        <button onclick="closeDetailModal()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+        <button onclick="closeDetailModal()" class="p-2 rounded-xl hover:bg-stone-100 text-stone-500">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <div id="detailContent" class="p-5 overflow-y-auto space-y-4"></div>
-      <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
-        <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-slate-800 text-white text-sm font-semibold">
+      <div id="detailContent" class="p-5 overflow-y-auto space-y-3.5"></div>
+      <div class="p-4 border-t border-stone-100 bg-[#faf7f2] flex justify-end">
+        <button onclick="closeDetailModal()" class="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-bold">
           Tutup
         </button>
       </div>
@@ -350,19 +456,19 @@
   </div>
 
   <!-- Custom Confirm Modal -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 animate-fade-up">
-      <h3 id="confirmTitle" class="text-base font-bold text-slate-900 mb-2">Konfirmasi</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600 mb-5"></p>
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-sm w-full p-6 animate-fade-up">
+      <h3 id="confirmTitle" class="font-display text-base font-bold text-stone-900 mb-2">Konfirmasi</h3>
+      <p id="confirmMessage" class="text-sm text-stone-600 mb-5"></p>
       <div class="flex gap-2">
-        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
-        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Ya, Hapus</button>
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">Batal</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Ya, Hapus</button>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg animate-fade-up"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-2xl bg-stone-900 text-white text-sm font-semibold shadow-xl border border-white/10 animate-fade-up"></div>
 
   <!-- ==================== APPLICATION LOGIC ==================== -->
   <script>
@@ -400,7 +506,7 @@
       el.textContent = message;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     function escapeHtml(str) {
@@ -420,6 +526,120 @@
       }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     }
 
+    // ==================== LIVE PROGRESS BAR ====================
+    function updateFormProgress() {
+      const formEl = document.getElementById('publicForm');
+      const labelEl = document.getElementById('progressLabel');
+      const pctEl = document.getElementById('progressPercent');
+      const barEl = document.getElementById('progressBarFill');
+      if (!formEl || !labelEl || !pctEl || !barEl) return;
+
+      const requiredQuestions = state.questions.filter(q => q.required);
+      const targetQuestions = requiredQuestions.length > 0 ? requiredQuestions : state.questions;
+      const total = targetQuestions.length;
+      if (total === 0) return;
+
+      const formData = new FormData(formEl);
+      let answered = 0;
+
+      targetQuestions.forEach(q => {
+        if (q.type === 'checkbox') {
+          if (formData.getAll(q.id).length > 0) answered++;
+        } else {
+          const val = String(formData.get(q.id) || '').trim();
+          if (val !== '') answered++;
+        }
+      });
+
+      const pct = Math.round((answered / total) * 100);
+      pctEl.textContent = pct + '%';
+      barEl.style.width = pct + '%';
+      labelEl.textContent = `${answered} dari ${total} ${requiredQuestions.length > 0 ? 'wajib' : 'pertanyaan'} terisi`;
+    }
+
+    // ==================== CUSTOM DROPDOWN HELPERS ====================
+    function closeAllCustomDropdowns(exceptKey = null) {
+      document.querySelectorAll('.custom-dropdown').forEach(wrapper => {
+        const key = wrapper.id.replace('dd-wrapper-', '');
+        if (exceptKey && key === exceptKey) return;
+        const menu = document.getElementById('dd-menu-' + key);
+        const chev = document.getElementById('dd-chevron-' + key);
+        if (menu) menu.classList.add('hidden');
+        if (chev) chev.classList.remove('rotate-180');
+      });
+    }
+
+    function toggleCustomDropdown(key) {
+      const menu = document.getElementById('dd-menu-' + key);
+      const chev = document.getElementById('dd-chevron-' + key);
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      closeAllCustomDropdowns(key);
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        if (chev) chev.classList.add('rotate-180');
+      } else {
+        menu.classList.add('hidden');
+        if (chev) chev.classList.remove('rotate-180');
+      }
+    }
+
+    function selectPublicDropdownOption(qId, value) {
+      const hiddenInput = document.getElementById('dd-input-' + qId);
+      const labelEl = document.getElementById('dd-label-' + qId);
+      const optionsWrap = document.getElementById('dd-options-' + qId);
+      if (hiddenInput) hiddenInput.value = value;
+      if (labelEl) {
+        labelEl.textContent = value;
+        labelEl.classList.remove('text-stone-400');
+        labelEl.classList.add('text-stone-900', 'font-semibold');
+      }
+      if (optionsWrap) {
+        optionsWrap.querySelectorAll('button[data-value]').forEach(btn => {
+          const isSelected = btn.getAttribute('data-value') === value;
+          const checkIcon = btn.querySelector('.dd-check');
+          if (isSelected) {
+            btn.className = 'w-full flex items-center justify-between gap-2 px-4 py-3 text-left text-sm border-b border-stone-100 last:border-b-0 transition-colors bg-orange-50 text-orange-800 font-bold';
+            if (checkIcon) checkIcon.classList.remove('hidden');
+          } else {
+            btn.className = 'w-full flex items-center justify-between gap-2 px-4 py-3 text-left text-sm border-b border-stone-100 last:border-b-0 transition-colors text-stone-700 hover:bg-stone-50';
+            if (checkIcon) checkIcon.classList.add('hidden');
+          }
+        });
+      }
+      closeAllCustomDropdowns();
+      updateFormProgress();
+    }
+
+    function resetPublicCustomDropdowns() {
+      state.questions.forEach(q => {
+        if (q.type !== 'dropdown') return;
+        const hiddenInput = document.getElementById('dd-input-' + q.id);
+        const labelEl = document.getElementById('dd-label-' + q.id);
+        const optionsWrap = document.getElementById('dd-options-' + q.id);
+        if (hiddenInput) hiddenInput.value = '';
+        if (labelEl) {
+          labelEl.textContent = '-- Pilih salah satu --';
+          labelEl.classList.add('text-stone-400');
+          labelEl.classList.remove('text-stone-900', 'font-semibold');
+        }
+        if (optionsWrap) {
+          optionsWrap.querySelectorAll('button[data-value]').forEach(btn => {
+            btn.className = 'w-full flex items-center justify-between gap-2 px-4 py-3 text-left text-sm border-b border-stone-100 last:border-b-0 transition-colors text-stone-700 hover:bg-stone-50';
+            const checkIcon = btn.querySelector('.dd-check');
+            if (checkIcon) checkIcon.classList.add('hidden');
+          });
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.custom-dropdown')) {
+        closeAllCustomDropdowns();
+      }
+    });
+
+    // ==================== CONFIRM MODAL ====================
     let _confirmCallback = null;
     function openConfirmModal(title, message, onConfirm) {
       document.getElementById('confirmTitle').textContent = title;
@@ -438,29 +658,37 @@
 
     // ==================== SUPABASE DATA FUNCTIONS ====================
     async function loadFormConfig() {
-      const { data, error } = await supabaseClient
-        .from('form_config')
-        .select('*')
-        .eq('id', 1)
-        .single();
+      try {
+        const { data, error } = await supabaseClient
+          .from('form_config')
+          .select('*')
+          .eq('id', 1)
+          .single();
 
-      document.getElementById('globalLoading').classList.add('hidden');
+        document.getElementById('globalLoading').classList.add('hidden');
 
-      if (error || !data) {
-        document.getElementById('connectionStatus').textContent = 'Gagal terhubung ke database';
-        document.getElementById('connectionStatus').className = 'text-[11px] text-rose-600 font-medium hidden sm:block';
-        showToast('Gagal memuat konfigurasi formulir dari Supabase.');
-        console.error('Error loading form_config:', error);
-        return;
+        if (error || !data) {
+          document.getElementById('connectionStatus').textContent = 'Gagal terhubung';
+          document.getElementById('connectionStatus').className = 'text-[11px] text-rose-600 font-semibold hidden sm:block';
+          showToast('Gagal memuat konfigurasi formulir dari Supabase.');
+          console.error('Error loading form_config:', error);
+          return;
+        }
+
+        state.formMeta = {
+          title: data.title,
+          description: data.description
+        };
+        state.questions = Array.isArray(data.questions) ? data.questions : [];
+        document.getElementById('viewPublic').classList.remove('hidden');
+        renderPublicForm();
+      } catch (err) {
+        document.getElementById('globalLoading').classList.add('hidden');
+        document.getElementById('connectionStatus').textContent = 'Koneksi bermasalah';
+        document.getElementById('connectionStatus').className = 'text-[11px] text-rose-600 font-semibold hidden sm:block';
+        showToast('Tidak dapat menghubungi server Supabase.');
+        console.error(err);
       }
-
-      state.formMeta = {
-        title: data.title,
-        description: data.description
-      };
-      state.questions = Array.isArray(data.questions) ? data.questions : [];
-      document.getElementById('viewPublic').classList.remove('hidden');
-      renderPublicForm();
     }
 
     async function saveFormConfigToSupabase() {
@@ -479,7 +707,7 @@
         .eq('id', 1);
 
       btn.disabled = false;
-      btn.textContent = '💾 Simpan Perubahan ke Online';
+      btn.textContent = 'Simpan ke Online';
 
       if (error) {
         showToast('Gagal menyimpan: ' + error.message);
@@ -504,6 +732,8 @@
       state.responses = (data || []).map(row => ({
         id: row.id,
         submittedAt: formatDateIndo(row.submitted_at),
+        ipAddress: row.ip_address || '-',
+        fingerprintId: row.fingerprint_id || '-',
         answers: row.answers || {}
       }));
 
@@ -513,6 +743,7 @@
 
     // ==================== AUTH & MODE SWITCHING ====================
     function switchMode(mode) {
+      closeAllCustomDropdowns();
       state.currentMode = mode;
       const viewPublic = document.getElementById('viewPublic');
       const viewAdmin = document.getElementById('viewAdmin');
@@ -522,14 +753,14 @@
       if (mode === 'public') {
         viewPublic.classList.remove('hidden');
         viewAdmin.classList.add('hidden');
-        btnPublic.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
-        btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        btnPublic.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-stone-900 text-white shadow-sm';
+        btnAdmin.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5';
         renderPublicForm();
       } else {
         viewPublic.classList.add('hidden');
         viewAdmin.classList.remove('hidden');
-        btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
-        btnPublic.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        btnAdmin.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-stone-900 text-white shadow-sm flex items-center gap-1.5';
+        btnPublic.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-stone-600 hover:text-stone-900';
         if (state.session?.user?.email) {
           document.getElementById('adminEmailDisplay').textContent = 'Login sebagai: ' + state.session.user.email;
         }
@@ -590,18 +821,19 @@
     }
 
     function switchAdminTab(tab) {
+      closeAllCustomDropdowns();
       state.currentAdminTab = tab;
       ['builder', 'responses'].forEach(t => {
         const panel = document.getElementById('adminTab' + t.charAt(0).toUpperCase() + t.slice(1));
         const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
         if (t === tab) {
           panel.classList.remove('hidden');
-          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
-          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          btn.classList.add('bg-stone-900', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-stone-600', 'hover:bg-stone-100');
         } else {
           panel.classList.add('hidden');
-          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
-          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+          btn.classList.remove('bg-stone-900', 'text-white', 'shadow-sm');
+          btn.classList.add('text-stone-600', 'hover:bg-stone-100');
         }
       });
 
@@ -617,63 +849,147 @@
       const container = document.getElementById('publicQuestionsList');
       container.innerHTML = '';
 
-      state.questions.forEach((q) => {
+      state.questions.forEach((q, idx) => {
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition-all hover:border-indigo-200';
-        const reqStar = q.required ? '<span class="text-rose-500 ml-1">*</span>' : '';
+        card.id = 'q-card-' + q.id;
+        card.className = 'bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-6 shadow-sm transition-all hover:border-orange-200';
+        const numLabel = String(idx + 1).padStart(2, '0');
+        const reqStar = q.required ? '<span class="text-orange-600 ml-1">*</span>' : '';
         let fieldHtml = '';
 
         if (q.type === 'short') {
-          fieldHtml = `<input type="text" name="${q.id}" ${q.required ? 'required' : ''} placeholder="Jawaban Anda"
-            class="w-full sm:w-3/4 px-0 py-2 border-b-2 border-slate-200 focus:border-indigo-600 outline-none text-sm text-slate-800 bg-transparent transition-colors" />`;
+          fieldHtml = `<input type="text" name="${q.id}" ${q.required ? 'required' : ''} oninput="updateFormProgress()" placeholder="Ketik jawaban Anda..."
+            class="w-full px-4 py-3 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10 outline-none text-sm font-medium text-stone-900 transition-all" />`;
         } else if (q.type === 'paragraph') {
-          fieldHtml = `<textarea name="${q.id}" rows="3" ${q.required ? 'required' : ''} placeholder="Tuliskan jawaban lengkap Anda..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm text-slate-800 bg-slate-50/50 transition-all"></textarea>`;
+          fieldHtml = `<textarea name="${q.id}" rows="3" ${q.required ? 'required' : ''} oninput="updateFormProgress()" placeholder="Tuliskan jawaban lengkap Anda di sini..."
+            class="w-full px-4 py-3 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10 outline-none text-sm font-medium text-stone-900 transition-all"></textarea>`;
         } else if (q.type === 'dropdown') {
-          const opts = (q.options || []).map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
-          fieldHtml = `<select name="${q.id}" ${q.required ? 'required' : ''}
-            class="w-full sm:w-3/4 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white">
-            <option value="">-- Pilih salah satu --</option>${opts}</select>`;
+          const optsHtml = (q.options || []).map(opt => {
+            const safeVal = escapeHtml(opt);
+            const jsArgVal = escapeHtml(JSON.stringify(opt));
+            const jsArgId = escapeHtml(JSON.stringify(q.id));
+            return `
+              <button type="button" data-value="${safeVal}" onclick="selectPublicDropdownOption(${jsArgId}, ${jsArgVal})"
+                class="w-full flex items-center justify-between gap-2 px-4 py-3 text-left text-sm border-b border-stone-100 last:border-b-0 transition-colors text-stone-700 hover:bg-stone-50">
+                <span class="truncate">${safeVal}</span>
+                <svg class="dd-check hidden w-4 h-4 text-orange-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>`;
+          }).join('');
+
+          fieldHtml = `
+            <div class="custom-dropdown relative w-full" id="dd-wrapper-${q.id}">
+              <input type="hidden" name="${q.id}" id="dd-input-${q.id}" value="" />
+              <button type="button" id="dd-btn-${q.id}" onclick="toggleCustomDropdown('${q.id}')"
+                class="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl border border-stone-200 bg-[#faf7f2] hover:bg-white hover:border-orange-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 text-sm transition-all outline-none">
+                <span id="dd-label-${q.id}" class="truncate text-stone-400">-- Pilih salah satu --</span>
+                <svg id="dd-chevron-${q.id}" class="w-4 h-4 text-stone-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="dd-menu-${q.id}"
+                class="hidden absolute left-0 right-0 mt-1.5 z-40 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto animate-fade-up">
+                <div id="dd-options-${q.id}" class="py-1">${optsHtml}</div>
+              </div>
+            </div>`;
         } else if (q.type === 'radio') {
-          fieldHtml = `<div class="space-y-2.5">${(q.options || []).map(opt => `
-            <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 hover:bg-indigo-50/50 hover:border-indigo-200 cursor-pointer transition-all">
-              <input type="radio" name="${q.id}" value="${escapeHtml(opt)}" ${q.required ? 'required' : ''} class="w-4 h-4 accent-indigo-600" />
-              <span class="text-sm text-slate-700">${escapeHtml(opt)}</span>
+          fieldHtml = `<div class="grid grid-cols-1 gap-2.5">${(q.options || []).map(opt => `
+            <label class="block cursor-pointer">
+              <input type="radio" name="${q.id}" value="${escapeHtml(opt)}" ${q.required ? 'required' : ''} onchange="updateFormProgress()" class="sr-only ui-radio-input" />
+              <div class="ui-radio-card flex items-center gap-3 px-4 py-3 rounded-xl border border-stone-200 bg-[#faf7f2]/70 hover:border-orange-300 hover:bg-orange-50/40 transition-all">
+                <span class="ui-radio-circle w-5 h-5 rounded-full border-2 border-stone-300 flex items-center justify-center shrink-0 transition-colors">
+                  <span class="ui-radio-dot w-2.5 h-2.5 rounded-full bg-orange-600 scale-0 transition-transform duration-150"></span>
+                </span>
+                <span class="text-sm font-semibold text-stone-700">${escapeHtml(opt)}</span>
+              </div>
             </label>`).join('')}</div>`;
         } else if (q.type === 'checkbox') {
-          fieldHtml = `<div class="space-y-2.5">${(q.options || []).map(opt => `
-            <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 hover:bg-indigo-50/50 hover:border-indigo-200 cursor-pointer transition-all">
-              <input type="checkbox" name="${q.id}" value="${escapeHtml(opt)}" class="w-4 h-4 rounded accent-indigo-600" />
-              <span class="text-sm text-slate-700">${escapeHtml(opt)}</span>
+          fieldHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${(q.options || []).map(opt => `
+            <label class="block cursor-pointer">
+              <input type="checkbox" name="${q.id}" value="${escapeHtml(opt)}" onchange="updateFormProgress()" class="sr-only ui-checkbox-input" />
+              <div class="ui-checkbox-card flex items-center gap-3 px-4 py-3 rounded-xl border border-stone-200 bg-[#faf7f2]/70 hover:border-orange-300 hover:bg-orange-50/40 transition-all h-full">
+                <span class="ui-checkbox-box w-5 h-5 rounded-md border-2 border-stone-300 bg-white flex items-center justify-center shrink-0 transition-all">
+                  <svg class="ui-checkbox-icon w-3.5 h-3.5 text-white opacity-0 scale-50 transition-all duration-150" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>
+                <span class="text-sm font-semibold text-stone-700 leading-snug">${escapeHtml(opt)}</span>
+              </div>
             </label>`).join('')}</div>`;
         } else if (q.type === 'scale') {
           const minLbl = escapeHtml(q.scaleMinLabel || 'Kurang');
           const maxLbl = escapeHtml(q.scaleMaxLabel || 'Sangat');
-          const circles = [1, 2, 3, 4, 5].map(n => `
-            <label class="flex flex-col items-center gap-1.5 cursor-pointer group">
-              <span class="text-xs font-semibold text-slate-500 group-hover:text-indigo-600">${n}</span>
-              <input type="radio" name="${q.id}" value="${n}" ${q.required ? 'required' : ''} class="w-5 h-5 accent-indigo-600 cursor-pointer" />
+          const buttons = [1, 2, 3, 4, 5].map(n => `
+            <label class="cursor-pointer flex-1">
+              <input type="radio" name="${q.id}" value="${n}" ${q.required ? 'required' : ''} onchange="updateFormProgress()" class="sr-only ui-scale-input" />
+              <div class="ui-scale-btn h-12 rounded-xl border border-stone-200 bg-[#faf7f2] hover:border-orange-300 hover:bg-orange-50/60 flex items-center justify-center text-sm font-bold text-stone-700 transition-all">
+                ${n}
+              </div>
             </label>`).join('');
-          fieldHtml = `<div class="flex items-center justify-between gap-2 max-w-md pt-2">
-            <span class="text-xs text-slate-500 hidden sm:inline">${minLbl}</span>
-            <div class="flex items-center justify-between flex-1 px-2 sm:px-4">${circles}</div>
-            <span class="text-xs text-slate-500 hidden sm:inline">${maxLbl}</span>
-          </div>`;
+          fieldHtml = `
+            <div class="space-y-2 max-w-md">
+              <div class="flex items-center gap-2">${buttons}</div>
+              <div class="flex items-center justify-between text-[11px] font-semibold text-stone-400 px-1">
+                <span>${minLbl}</span>
+                <span>${maxLbl}</span>
+              </div>
+            </div>`;
         }
 
         card.innerHTML = `
-          <div class="mb-3.5">
-            <span class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">${escapeHtml(q.label)}${reqStar}</span>
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="text-[11px] font-bold tracking-wider text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md">${numLabel}</span>
+            ${q.required ? '<span class="text-[11px] font-medium text-stone-400">Wajib</span>' : '<span class="text-[11px] font-medium text-stone-400">Opsional</span>'}
           </div>
+          <label class="font-display text-base sm:text-lg font-bold text-stone-900 leading-snug block mb-3.5">${escapeHtml(q.label)}${reqStar}</label>
           ${fieldHtml}
         `;
         container.appendChild(card);
       });
+
+      updateFormProgress();
     }
 
     function resetPublicForm() {
       document.getElementById('publicForm').reset();
+      resetPublicCustomDropdowns();
+      updateFormProgress();
       showToast('Formulir dikosongkan');
+    }
+
+    async function getVisitorIP() {
+      try {
+        const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+        if (!res.ok) return '';
+        const data = await res.json();
+        return data.ip || '';
+      } catch (err) {
+        console.warn('Gagal mengambil IP:', err);
+        return '';
+      }
+    }
+
+    async function getBrowserFingerprint() {
+      try {
+        if (window.FingerprintJS) {
+          const fp = await window.FingerprintJS.load();
+          const result = await fp.get();
+          if (result && result.visitorId) {
+            return 'fp_' + result.visitorId;
+          }
+        }
+      } catch (err) {
+        console.warn('FingerprintJS gagal dimuat, menggunakan fallback ID:', err);
+      }
+
+      // Fallback jika CDN FingerprintJS terblokir AdBlocker
+      let fallbackId = localStorage.getItem('fg_device_id');
+      if (!fallbackId) {
+        fallbackId = 'dev_' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+        localStorage.setItem('fg_device_id', fallbackId);
+      }
+      return fallbackId;
     }
 
     async function handleFormSubmit(e) {
@@ -687,28 +1003,48 @@
           const vals = formData.getAll(q.id);
           if (q.required && vals.length === 0) {
             showToast(`Pertanyaan "${q.label}" wajib dipilih minimal satu.`);
+            document.getElementById('q-card-' + q.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
           }
           answers[q.id] = vals;
         } else {
-          answers[q.id] = formData.get(q.id) || '';
+          const val = formData.get(q.id) || '';
+          if (q.type === 'dropdown' && q.required && !val) {
+            showToast(`Silakan pilih jawaban untuk "${q.label}".`);
+            document.getElementById('q-card-' + q.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          answers[q.id] = val;
         }
       }
 
       const submitBtn = document.getElementById('btnSubmitForm');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Mengirim...';
+      submitBtn.innerHTML = '<span>Memverifikasi Perangkat...</span>';
 
-      const { error } = await supabaseClient
-        .from('responses')
-        .insert([{ answers }]);
+      const [fingerprintId, userIp] = await Promise.all([
+        getBrowserFingerprint(),
+        getVisitorIP()
+      ]);
+
+      const { data: rpcResult, error } = await supabaseClient
+        .rpc('submit_form_with_fingerprint', {
+          p_answers: answers,
+          p_fingerprint: fingerprintId,
+          p_ip: userIp
+        });
 
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Kirim Pendaftaran';
+      submitBtn.innerHTML = '<span>Kirim Pendaftaran</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>';
 
       if (error) {
         showToast('Gagal mengirim: ' + error.message);
         console.error(error);
+        return;
+      }
+
+      if (!rpcResult || rpcResult.ok === false) {
+        showToast(rpcResult?.error || 'Perangkat ini sudah pernah mengisi formulir (maks. 1x).');
         return;
       }
 
@@ -721,12 +1057,6 @@
       formEl.classList.add('hidden');
       document.getElementById('publicSuccess').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function startAnotherSubmission() {
-      document.getElementById('publicForm').reset();
-      document.getElementById('publicSuccess').classList.add('hidden');
-      document.getElementById('publicForm').classList.remove('hidden');
     }
 
     // ==================== RENDER FORM BUILDER ====================
@@ -745,36 +1075,43 @@
       state.questions.forEach((q, idx) => {
         const hasOptions = ['radio', 'checkbox', 'dropdown'].includes(q.type);
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4 transition-all hover:border-indigo-300';
+        card.className = 'bg-white rounded-3xl shadow-sm border border-stone-200 p-5 space-y-4 transition-all hover:border-orange-300';
 
-        const typeOptions = [
+        const typeDefs = [
           { v: 'short', t: 'Jawaban Singkat' },
           { v: 'paragraph', t: 'Paragraf' },
           { v: 'radio', t: 'Pilihan Ganda' },
           { v: 'checkbox', t: 'Kotak Centang' },
           { v: 'dropdown', t: 'Dropdown' },
           { v: 'scale', t: 'Skala Linear (1-5)' }
-        ].map(o => `<option value="${o.v}" ${q.type === o.v ? 'selected' : ''}>${o.t}</option>`).join('');
+        ];
+        const currentTypeLabel = (typeDefs.find(o => o.v === q.type) || typeDefs[0]).t;
+        const typeMenuItems = typeDefs.map(o => `
+          <button type="button" onclick="selectBuilderType(${idx}, '${o.v}')"
+            class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs sm:text-sm transition-colors border-b border-stone-100 last:border-b-0 ${q.type === o.v ? 'bg-orange-50 text-orange-800 font-bold' : 'text-stone-700 hover:bg-stone-50'}">
+            <span>${o.t}</span>
+            ${q.type === o.v ? '<svg class="w-4 h-4 text-orange-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+          </button>`).join('');
 
         let optionsHtml = '';
         if (hasOptions) {
           optionsHtml = `
             <div class="space-y-2 pt-1">
-              <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pilihan Jawaban</p>
+              <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Pilihan Jawaban</p>
               ${(q.options || []).map((opt, optIdx) => `
                 <div class="flex items-center gap-2">
-                  <span class="text-slate-400 text-xs w-5 text-center">${q.type === 'checkbox' ? '☐' : (q.type === 'dropdown' ? optIdx + 1 + '.' : '○')}</span>
+                  <span class="text-stone-400 text-xs w-5 text-center">${q.type === 'checkbox' ? '☐' : (q.type === 'dropdown' ? optIdx + 1 + '.' : '○')}</span>
                   <input type="text" value="${escapeHtml(opt)}"
                     oninput="updateOption(${idx}, ${optIdx}, this.value)"
-                    class="flex-1 px-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:border-indigo-500 outline-none" />
+                    class="flex-1 px-3 py-1.5 text-sm border border-stone-200 rounded-xl focus:border-orange-500 outline-none" />
                   <button onclick="removeOption(${idx}, ${optIdx})" title="Hapus opsi"
-                    class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors">
+                    class="p-1.5 text-stone-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors">
                     ✕
                   </button>
                 </div>
               `).join('')}
               <button onclick="addOption(${idx})"
-                class="mt-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded-lg hover:bg-indigo-50 transition-colors">
+                class="mt-1 text-xs font-bold text-orange-700 hover:text-orange-900 px-2.5 py-1.5 rounded-lg hover:bg-orange-50 transition-colors">
                 + Tambah opsi
               </button>
             </div>
@@ -783,16 +1120,16 @@
           optionsHtml = `
             <div class="grid grid-cols-2 gap-3 pt-1">
               <div>
-                <label class="text-[11px] font-semibold text-slate-400">Label Angka 1</label>
+                <label class="text-[11px] font-bold text-stone-400">Label Angka 1</label>
                 <input type="text" value="${escapeHtml(q.scaleMinLabel || 'Kurang')}"
                   oninput="state.questions[${idx}].scaleMinLabel = this.value"
-                  class="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg mt-1 outline-none focus:border-indigo-500" />
+                  class="w-full px-3 py-1.5 text-sm border border-stone-200 rounded-xl mt-1 outline-none focus:border-orange-500" />
               </div>
               <div>
-                <label class="text-[11px] font-semibold text-slate-400">Label Angka 5</label>
+                <label class="text-[11px] font-bold text-stone-400">Label Angka 5</label>
                 <input type="text" value="${escapeHtml(q.scaleMaxLabel || 'Sangat')}"
                   oninput="state.questions[${idx}].scaleMaxLabel = this.value"
-                  class="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg mt-1 outline-none focus:border-indigo-500" />
+                  class="w-full px-3 py-1.5 text-sm border border-stone-200 rounded-xl mt-1 outline-none focus:border-orange-500" />
               </div>
             </div>
           `;
@@ -802,30 +1139,47 @@
           <div class="flex flex-col sm:flex-row gap-3">
             <input type="text" value="${escapeHtml(q.label)}" placeholder="Tulis pertanyaan..."
               oninput="state.questions[${idx}].label = this.value"
-              class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:bg-white outline-none text-sm font-semibold text-slate-800 transition-all" />
-            <select onchange="changeQuestionType(${idx}, this.value)"
-              class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 outline-none focus:border-indigo-600">
-              ${typeOptions}
-            </select>
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white outline-none text-sm font-bold text-stone-800 transition-all" />
+            <div class="custom-dropdown relative min-w-[180px]" id="dd-wrapper-btype-${idx}">
+              <button type="button" id="dd-btn-btype-${idx}" onclick="toggleCustomDropdown('btype-${idx}')"
+                class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:border-orange-400 text-sm font-semibold text-stone-700 outline-none transition-all">
+                <span class="truncate">${currentTypeLabel}</span>
+                <svg id="dd-chevron-btype-${idx}" class="w-4 h-4 text-stone-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="dd-menu-btype-${idx}"
+                class="hidden absolute left-0 right-0 mt-1.5 z-40 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden animate-fade-up">
+                <div class="py-1">${typeMenuItems}</div>
+              </div>
+            </div>
           </div>
           ${optionsHtml}
-          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-1">
-              <button onclick="moveQuestion(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30">↑</button>
-              <button onclick="moveQuestion(${idx}, 1)" ${idx === state.questions.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30">↓</button>
-              <button onclick="duplicateQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Duplikat</button>
-              <button onclick="deleteQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+              <button onclick="moveQuestion(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-stone-100 disabled:opacity-30">↑</button>
+              <button onclick="moveQuestion(${idx}, 1)" ${idx === state.questions.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-stone-100 disabled:opacity-30">↓</button>
+              <button onclick="duplicateQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-stone-100">Duplikat</button>
+              <button onclick="deleteQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50">Hapus</button>
             </div>
-            <label class="flex items-center gap-2 cursor-pointer select-none">
-              <span class="text-xs font-semibold text-slate-600">Wajib diisi</span>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <span class="text-xs font-bold text-stone-600">Wajib diisi</span>
               <input type="checkbox" ${q.required ? 'checked' : ''}
                 onchange="state.questions[${idx}].required = this.checked"
-                class="w-4 h-4 accent-indigo-600 cursor-pointer" />
+                class="sr-only ui-toggle-input" />
+              <span class="ui-toggle-track relative inline-flex items-center w-10 rounded-full bg-stone-300 transition-colors p-0.5" style="height:22px">
+                <span class="ui-toggle-thumb w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200"></span>
+              </span>
             </label>
           </div>
         `;
         list.appendChild(card);
       });
+    }
+
+    function selectBuilderType(idx, newType) {
+      closeAllCustomDropdowns();
+      changeQuestionType(idx, newType);
     }
 
     function addQuestion(type) {
@@ -901,11 +1255,37 @@
 
     // ==================== RENDER RESPONSES DASHBOARD ====================
     function populateGroupFilter() {
-      const select = document.getElementById('filterGroupSelect');
-      const currentVal = select.value;
-      select.innerHTML = '<option value="ALL">Semua Family Group</option>' +
-        FAMILY_GROUPS.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-      select.value = currentVal || 'ALL';
+      const hiddenInput = document.getElementById('filterGroupSelect');
+      const labelEl = document.getElementById('dd-label-filterGroup');
+      const optsContainer = document.getElementById('dd-options-filterGroup');
+      if (!hiddenInput || !optsContainer) return;
+
+      const currentVal = hiddenInput.value || 'ALL';
+      const allOptions = [{ value: 'ALL', label: 'Semua Family Group' }, ...FAMILY_GROUPS.map(g => ({ value: g, label: g }))];
+
+      if (labelEl) {
+        const found = allOptions.find(o => o.value === currentVal);
+        labelEl.textContent = found ? found.label : 'Semua Family Group';
+      }
+
+      optsContainer.innerHTML = allOptions.map(o => {
+        const isSelected = o.value === currentVal;
+        return `
+          <button type="button" onclick="selectFilterGroup(${escapeHtml(JSON.stringify(o.value))}, ${escapeHtml(JSON.stringify(o.label))})"
+            class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs sm:text-sm border-b border-stone-100 last:border-b-0 transition-colors ${isSelected ? 'bg-orange-50 text-orange-800 font-bold' : 'text-stone-700 hover:bg-stone-50'}">
+            <span class="truncate">${escapeHtml(o.label)}</span>
+            ${isSelected ? '<svg class="w-4 h-4 text-orange-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+          </button>`;
+      }).join('');
+    }
+
+    function selectFilterGroup(value, label) {
+      const hiddenInput = document.getElementById('filterGroupSelect');
+      const labelEl = document.getElementById('dd-label-filterGroup');
+      if (hiddenInput) hiddenInput.value = value;
+      if (labelEl) labelEl.textContent = label;
+      closeAllCustomDropdowns();
+      renderResponses();
     }
 
     function renderResponses() {
@@ -938,12 +1318,12 @@
         const pct = total > 0 ? Math.round((c / total) * 100) : 0;
         return `
           <div>
-            <div class="flex items-center justify-between text-xs font-medium mb-1">
-              <span class="text-slate-700">${escapeHtml(g)}</span>
-              <span class="text-slate-500 font-semibold">${c} (${pct}%)</span>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span class="text-stone-700">${escapeHtml(g)}</span>
+              <span class="text-stone-500 font-bold">${c} (${pct}%)</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all" style="width:${pct}%"></div>
+            <div class="w-full h-2.5 rounded-full bg-stone-100 overflow-hidden">
+              <div class="h-full rounded-full bg-orange-600 transition-all duration-300" style="width:${pct}%"></div>
             </div>
           </div>
         `;
@@ -962,7 +1342,7 @@
 
       const tableContainer = document.getElementById('responsesTableContainer');
       if (filtered.length === 0) {
-        tableContainer.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">Belum ada data pendaftaran yang masuk.</div>`;
+        tableContainer.innerHTML = `<div class="p-10 text-center text-sm text-stone-500">Belum ada data pendaftaran yang masuk.</div>`;
         return;
       }
 
@@ -971,20 +1351,20 @@
         const nama = r.answers['q_nama'] || '-';
         const wa = r.answers['q_wa'] || '-';
         return `
-          <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition-colors">
-            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(r.submittedAt)}</td>
-            <td class="px-4 py-3">
-              <span class="inline-flex px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold whitespace-nowrap">${escapeHtml(group)}</span>
+          <tr class="border-b border-stone-100 hover:bg-[#faf7f2] transition-colors">
+            <td class="px-4 py-3.5 text-xs text-stone-500 whitespace-nowrap">${escapeHtml(r.submittedAt)}</td>
+            <td class="px-4 py-3.5">
+              <span class="inline-flex px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200/70 text-xs font-bold whitespace-nowrap">${escapeHtml(group)}</span>
             </td>
-            <td class="px-4 py-3 text-sm font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(nama)}</td>
-            <td class="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">${escapeHtml(wa)}</td>
-            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+            <td class="px-4 py-3.5 text-sm font-bold text-stone-900 whitespace-nowrap">${escapeHtml(nama)}</td>
+            <td class="px-4 py-3.5 text-sm text-stone-600 whitespace-nowrap">${escapeHtml(wa)}</td>
+            <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">
               <button onclick="viewResponseDetail('${r.id}')"
-                class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-700 text-xs font-bold transition-colors">
                 Detail
               </button>
               <button onclick="deleteResponse('${r.id}')"
-                class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
                 Hapus
               </button>
             </td>
@@ -994,13 +1374,13 @@
 
       tableContainer.innerHTML = `
         <table class="w-full text-left border-collapse">
-          <thead class="bg-slate-50 border-b border-slate-200">
+          <thead class="bg-[#faf7f2] border-b border-stone-200">
             <tr>
-              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Waktu</th>
-              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Family Group</th>
-              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Nama</th>
-              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase">WhatsApp</th>
-              <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase text-right">Aksi</th>
+              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Waktu</th>
+              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Family Group</th>
+              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Nama</th>
+              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">WhatsApp</th>
+              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider text-right">Aksi</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -1011,15 +1391,15 @@
     function viewResponseDetail(id) {
       const r = state.responses.find(item => item.id === id);
       if (!r) return;
-      document.getElementById('detailTimestamp').textContent = 'Dikirim pada: ' + r.submittedAt;
+      document.getElementById('detailTimestamp').textContent = 'Dikirim pada: ' + r.submittedAt + ' • IP: ' + (r.ipAddress || '-') + ' • Device: ' + (r.fingerprintId || '-');
       const content = document.getElementById('detailContent');
       content.innerHTML = state.questions.map(q => {
         const val = r.answers[q.id];
         const formatted = Array.isArray(val) ? (val.length ? val.join(', ') : '-') : (val || '-');
         return `
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-            <p class="text-xs font-semibold text-slate-500 mb-1">${escapeHtml(q.label)}</p>
-            <p class="text-sm font-medium text-slate-900 whitespace-pre-line">${escapeHtml(formatted)}</p>
+          <div class="p-3.5 rounded-2xl bg-[#faf7f2] border border-stone-200/70">
+            <p class="text-xs font-bold text-stone-500 mb-1">${escapeHtml(q.label)}</p>
+            <p class="text-sm font-semibold text-stone-900 whitespace-pre-line">${escapeHtml(formatted)}</p>
           </div>
         `;
       }).join('');
@@ -1052,12 +1432,12 @@
         showToast('Belum ada data untuk diunduh.');
         return;
       }
-      const headers = ['Waktu Kirim', ...state.questions.map(q => q.label)];
+      const headers = ['Waktu Kirim', 'IP Address', 'Device Fingerprint', ...state.questions.map(q => q.label)];
       const escapeCSV = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
       const lines = [headers.map(escapeCSV).join(',')];
       state.responses.forEach(r => {
-        const row = [r.submittedAt, ...state.questions.map(q => {
+        const row = [r.submittedAt, r.ipAddress || '-', r.fingerprintId || '-', ...state.questions.map(q => {
           const val = r.answers[q.id];
           return Array.isArray(val) ? val.join('; ') : val;
         })];
