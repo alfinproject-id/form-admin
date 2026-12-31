@@ -308,11 +308,15 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <button onclick="addQuestion('short')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
               <div class="text-sm font-bold text-stone-800">Jawaban Singkat</div>
-              <div class="text-[11px] text-stone-500">Nama, WA, Username</div>
+              <div class="text-[11px] text-stone-500">Nama, Username, Teks</div>
             </button>
             <button onclick="addQuestion('paragraph')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
               <div class="text-sm font-bold text-stone-800">Paragraf</div>
               <div class="text-[11px] text-stone-500">Alasan / pengalaman</div>
+            </button>
+            <button onclick="addQuestion('number')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Angka Saja</div>
+              <div class="text-[11px] text-stone-500">Umur, No. WA, ID</div>
             </button>
             <button onclick="addQuestion('radio')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
               <div class="text-sm font-bold text-stone-800">Pilihan Ganda</div>
@@ -330,65 +334,119 @@
               <div class="text-sm font-bold text-stone-800">Skala Linear</div>
               <div class="text-[11px] text-stone-500">Rating 1 sampai 5</div>
             </button>
+            <button onclick="addQuestion('date')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Tanggal</div>
+              <div class="text-[11px] text-stone-500">Tanggal lahir / jadwal</div>
+            </button>
+            <button onclick="addQuestion('time')" class="p-3.5 rounded-2xl bg-[#faf7f2] hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-left transition-all">
+              <div class="text-sm font-bold text-stone-800">Waktu</div>
+              <div class="text-[11px] text-stone-500">Jam aktif / luang</div>
+            </button>
           </div>
         </div>
       </div>
 
       <!-- SUB-TAB 2: RESPONSES DASHBOARD -->
       <div id="adminTabResponses" class="hidden space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5">
-            <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Total Pendaftar</p>
-            <p id="statTotal" class="font-display text-4xl font-extrabold text-stone-900 mt-1">0</p>
-          </div>
-          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5">
-            <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Grup Terbanyak</p>
-            <p id="statTopGroup" class="font-display text-xl font-bold text-orange-700 mt-2 truncate">-</p>
-          </div>
-          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 flex flex-col justify-between gap-2">
-            <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Aksi Data</p>
-            <div class="flex gap-2">
-              <button onclick="fetchResponsesFromSupabase(true)"
-                class="flex-1 py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-all">
-                ↻ Refresh
-              </button>
-              <button onclick="exportResponsesCSV()"
-                class="flex-1 py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all">
-                Export CSV
-              </button>
+        <!-- Sub-view Switcher ala Google Form -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-2 flex items-center gap-1.5 overflow-x-auto">
+          <button id="respBtnSummary" onclick="switchResponseView('summary')"
+            class="flex-1 min-w-[110px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-orange-600 text-white shadow-sm">
+            Ringkasan
+          </button>
+          <button id="respBtnQuestion" onclick="switchResponseView('question')"
+            class="flex-1 min-w-[130px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-stone-600 hover:bg-stone-100">
+            Per Pertanyaan
+          </button>
+          <button id="respBtnIndividual" onclick="switchResponseView('individual')"
+            class="flex-1 min-w-[130px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-stone-600 hover:bg-stone-100">
+            Daftar Pendaftar
+          </button>
+        </div>
+
+        <!-- VIEW A: RINGKASAN -->
+        <div id="respSubSummary" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5">
+              <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Total Pendaftar</p>
+              <p id="statTotal" class="font-display text-4xl font-extrabold text-stone-900 mt-1">0</p>
             </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6">
-          <h3 class="font-display text-base font-bold text-stone-900 mb-4">Sebaran Pendaftar per Family Group</h3>
-          <div id="groupDistributionBars" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5"></div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
-          <div class="p-4 sm:p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 class="font-display text-base font-bold text-stone-900">Daftar Pendaftar Masuk</h3>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <!-- Custom Dropdown Filter Group -->
-              <div class="custom-dropdown relative min-w-[190px]" id="dd-wrapper-filterGroup">
-                <input type="hidden" id="filterGroupSelect" value="ALL" />
-                <button type="button" id="dd-btn-filterGroup" onclick="toggleCustomDropdown('filterGroup')"
-                  class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-[#faf7f2] hover:border-orange-500 text-xs sm:text-sm text-stone-700 font-semibold transition-all outline-none">
-                  <span id="dd-label-filterGroup" class="truncate">Semua Family Group</span>
-                  <svg id="dd-chevron-filterGroup" class="w-4 h-4 text-stone-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
+            <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5">
+              <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Grup Terbanyak</p>
+              <p id="statTopGroup" class="font-display text-xl font-bold text-orange-700 mt-2 truncate">-</p>
+            </div>
+            <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 flex flex-col justify-between gap-2">
+              <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Aksi Data</p>
+              <div class="flex gap-2">
+                <button onclick="fetchResponsesFromSupabase(true)"
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-all">
+                  ↻ Refresh
                 </button>
-                <div id="dd-menu-filterGroup"
-                  class="hidden absolute left-0 right-0 mt-1.5 z-40 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden max-h-60 overflow-y-auto animate-fade-up">
-                  <div id="dd-options-filterGroup" class="py-1"></div>
-                </div>
+                <button onclick="exportResponsesCSV()"
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all">
+                  Export CSV
+                </button>
               </div>
-              <input id="searchResponsesInput" type="text" oninput="renderResponses()" placeholder="Cari nama / jawaban..."
-                class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs sm:text-sm bg-[#faf7f2] focus:border-orange-500 outline-none" />
             </div>
           </div>
-          <div id="responsesTableContainer" class="overflow-x-auto"></div>
+
+          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6">
+            <h3 class="font-display text-base font-bold text-stone-900 mb-4">Sebaran Pendaftar per Family Group</h3>
+            <div id="groupDistributionBars" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5"></div>
+          </div>
+
+          <div id="summaryQuestionsContainer" class="space-y-4"></div>
+        </div>
+
+        <!-- VIEW B: PER PERTANYAAN -->
+        <div id="respSubQuestion" class="hidden space-y-4">
+          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6 space-y-3">
+            <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider">Pilih Pertanyaan yang Ingin Dilihat</label>
+            <div class="custom-dropdown relative w-full" id="dd-wrapper-pickQuestion">
+              <input type="hidden" id="pickQuestionSelect" value="" />
+              <button type="button" id="dd-btn-pickQuestion" onclick="toggleCustomDropdown('pickQuestion')"
+                class="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl border border-stone-200 bg-[#faf7f2] hover:border-orange-500 text-sm text-stone-800 font-semibold transition-all outline-none">
+                <span id="dd-label-pickQuestion" class="truncate">-- Pilih pertanyaan --</span>
+                <svg id="dd-chevron-pickQuestion" class="w-4 h-4 text-stone-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="dd-menu-pickQuestion"
+                class="hidden absolute left-0 right-0 mt-1.5 z-40 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto animate-fade-up">
+                <div id="dd-options-pickQuestion" class="py-1"></div>
+              </div>
+            </div>
+          </div>
+          <div id="singleQuestionBreakdownContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- VIEW C: DAFTAR PENDAFTAR -->
+        <div id="respSubIndividual" class="hidden space-y-4">
+          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-display text-base font-bold text-stone-900">Daftar Pendaftar Masuk</h3>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <!-- Custom Dropdown Filter Group -->
+                <div class="custom-dropdown relative min-w-[190px]" id="dd-wrapper-filterGroup">
+                  <input type="hidden" id="filterGroupSelect" value="ALL" />
+                  <button type="button" id="dd-btn-filterGroup" onclick="toggleCustomDropdown('filterGroup')"
+                    class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-[#faf7f2] hover:border-orange-500 text-xs sm:text-sm text-stone-700 font-semibold transition-all outline-none">
+                    <span id="dd-label-filterGroup" class="truncate">Semua Family Group</span>
+                    <svg id="dd-chevron-filterGroup" class="w-4 h-4 text-stone-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div id="dd-menu-filterGroup"
+                    class="hidden absolute left-0 right-0 mt-1.5 z-40 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden max-h-60 overflow-y-auto animate-fade-up">
+                    <div id="dd-options-filterGroup" class="py-1"></div>
+                  </div>
+                </div>
+                <input id="searchResponsesInput" type="text" oninput="renderResponses()" placeholder="Cari nama / jawaban..."
+                  class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs sm:text-sm bg-[#faf7f2] focus:border-orange-500 outline-none" />
+              </div>
+            </div>
+            <div id="responsesTableContainer" class="overflow-x-auto"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -493,6 +551,8 @@
       session: null,
       currentMode: 'public',
       currentAdminTab: 'builder',
+      currentResponseView: 'summary',
+      selectedQuestionId: '',
       formMeta: {
         title: 'Pendaftaran Admin Family Group',
         description: 'Formulir pendaftaran resmi dan universal untuk seluruh 8 Family Group.'
@@ -860,6 +920,16 @@
         if (q.type === 'short') {
           fieldHtml = `<input type="text" name="${q.id}" ${q.required ? 'required' : ''} oninput="updateFormProgress()" placeholder="Ketik jawaban Anda..."
             class="w-full px-4 py-3 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10 outline-none text-sm font-medium text-stone-900 transition-all" />`;
+        } else if (q.type === 'number') {
+          fieldHtml = `<input type="text" inputmode="numeric" pattern="[0-9]*" name="${q.id}" ${q.required ? 'required' : ''}
+            oninput="this.value = this.value.replace(/[^0-9]/g, ''); updateFormProgress()" placeholder="Hanya angka (contoh: 081234567890)"
+            class="w-full px-4 py-3 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10 outline-none text-sm font-medium text-stone-900 transition-all" />`;
+        } else if (q.type === 'date') {
+          fieldHtml = `<input type="date" name="${q.id}" ${q.required ? 'required' : ''} onchange="updateFormProgress()"
+            class="w-full sm:w-2/3 px-4 py-3 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10 outline-none text-sm font-medium text-stone-900 transition-all" />`;
+        } else if (q.type === 'time') {
+          fieldHtml = `<input type="time" name="${q.id}" ${q.required ? 'required' : ''} onchange="updateFormProgress()"
+            class="w-full sm:w-1/2 px-4 py-3 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10 outline-none text-sm font-medium text-stone-900 transition-all" />`;
         } else if (q.type === 'paragraph') {
           fieldHtml = `<textarea name="${q.id}" rows="3" ${q.required ? 'required' : ''} oninput="updateFormProgress()" placeholder="Tuliskan jawaban lengkap Anda di sini..."
             class="w-full px-4 py-3 rounded-xl bg-[#faf7f2] border border-stone-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10 outline-none text-sm font-medium text-stone-900 transition-all"></textarea>`;
@@ -1080,10 +1150,13 @@
         const typeDefs = [
           { v: 'short', t: 'Jawaban Singkat' },
           { v: 'paragraph', t: 'Paragraf' },
+          { v: 'number', t: 'Angka Saja' },
           { v: 'radio', t: 'Pilihan Ganda' },
           { v: 'checkbox', t: 'Kotak Centang' },
           { v: 'dropdown', t: 'Dropdown' },
-          { v: 'scale', t: 'Skala Linear (1-5)' }
+          { v: 'scale', t: 'Skala Linear (1-5)' },
+          { v: 'date', t: 'Tanggal' },
+          { v: 'time', t: 'Waktu' }
         ];
         const currentTypeLabel = (typeDefs.find(o => o.v === q.type) || typeDefs[0]).t;
         const typeMenuItems = typeDefs.map(o => `
@@ -1254,6 +1327,172 @@
     }
 
     // ==================== RENDER RESPONSES DASHBOARD ====================
+    function switchResponseView(view) {
+      closeAllCustomDropdowns();
+      state.currentResponseView = view;
+      const map = [
+        { key: 'summary', btn: 'respBtnSummary', panel: 'respSubSummary' },
+        { key: 'question', btn: 'respBtnQuestion', panel: 'respSubQuestion' },
+        { key: 'individual', btn: 'respBtnIndividual', panel: 'respSubIndividual' }
+      ];
+      map.forEach(item => {
+        const b = document.getElementById(item.btn);
+        const p = document.getElementById(item.panel);
+        if (!b || !p) return;
+        if (item.key === view) {
+          p.classList.remove('hidden');
+          b.classList.add('bg-orange-600', 'text-white', 'shadow-sm');
+          b.classList.remove('text-stone-600', 'hover:bg-stone-100');
+        } else {
+          p.classList.add('hidden');
+          b.classList.remove('bg-orange-600', 'text-white', 'shadow-sm');
+          b.classList.add('text-stone-600', 'hover:bg-stone-100');
+        }
+      });
+      if (view === 'question') {
+        populateQuestionFilter();
+        renderSingleQuestionBreakdown();
+      } else if (view === 'summary') {
+        renderSummaryQuestions();
+      }
+    }
+
+    function populateQuestionFilter() {
+      const hiddenInput = document.getElementById('pickQuestionSelect');
+      const labelEl = document.getElementById('dd-label-pickQuestion');
+      const optsContainer = document.getElementById('dd-options-pickQuestion');
+      if (!hiddenInput || !optsContainer) return;
+
+      if (state.questions.length === 0) {
+        optsContainer.innerHTML = '<div class="p-3 text-xs text-stone-400">Belum ada pertanyaan.</div>';
+        return;
+      }
+
+      if (!state.selectedQuestionId || !state.questions.some(q => q.id === state.selectedQuestionId)) {
+        state.selectedQuestionId = state.questions[0].id;
+      }
+      hiddenInput.value = state.selectedQuestionId;
+
+      const selectedQ = state.questions.find(q => q.id === state.selectedQuestionId);
+      if (labelEl && selectedQ) labelEl.textContent = selectedQ.label;
+
+      optsContainer.innerHTML = state.questions.map((q, idx) => {
+        const isSelected = q.id === state.selectedQuestionId;
+        const label = `${String(idx + 1).padStart(2, '0')}. ${q.label}`;
+        return `
+          <button type="button" onclick="selectQuestionFilter(${escapeHtml(JSON.stringify(q.id))}, ${escapeHtml(JSON.stringify(q.label))})"
+            class="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left text-xs sm:text-sm border-b border-stone-100 last:border-b-0 transition-colors ${isSelected ? 'bg-orange-50 text-orange-800 font-bold' : 'text-stone-700 hover:bg-stone-50'}">
+            <span class="truncate">${escapeHtml(label)}</span>
+            ${isSelected ? '<svg class="w-4 h-4 text-orange-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+          </button>`;
+      }).join('');
+    }
+
+    function selectQuestionFilter(qId, label) {
+      state.selectedQuestionId = qId;
+      const hiddenInput = document.getElementById('pickQuestionSelect');
+      const labelEl = document.getElementById('dd-label-pickQuestion');
+      if (hiddenInput) hiddenInput.value = qId;
+      if (labelEl) labelEl.textContent = label;
+      closeAllCustomDropdowns();
+      populateQuestionFilter();
+      renderSingleQuestionBreakdown();
+    }
+
+    function renderSummaryQuestions() {
+      const container = document.getElementById('summaryQuestionsContainer');
+      if (!container) return;
+      const total = state.responses.length;
+      if (total === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = state.questions.map((q, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        let body = '';
+        if (['radio', 'checkbox', 'dropdown', 'scale'].includes(q.type)) {
+          const counts = {};
+          const keys = q.type === 'scale' ? ['1', '2', '3', '4', '5'] : (q.options || []);
+          keys.forEach(k => counts[k] = 0);
+          state.responses.forEach(r => {
+            const val = r.answers[q.id];
+            if (Array.isArray(val)) {
+              val.forEach(v => { if (counts[v] !== undefined) counts[v]++; else counts[v] = 1; });
+            } else if (val !== undefined && val !== '') {
+              if (counts[val] !== undefined) counts[val]++; else counts[val] = 1;
+            }
+          });
+          body = Object.entries(counts).map(([opt, c]) => {
+            const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+            return `
+              <div>
+                <div class="flex items-center justify-between text-xs font-semibold mb-1">
+                  <span class="text-stone-700">${escapeHtml(opt)}</span>
+                  <span class="text-stone-500 font-bold">${c} (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
+                  <div class="h-full rounded-full bg-orange-500 transition-all" style="width:${pct}%"></div>
+                </div>
+              </div>`;
+          }).join('');
+          body = `<div class="space-y-2.5">${body}</div>`;
+        } else {
+          const items = state.responses
+            .map(r => r.answers[q.id])
+            .filter(v => v !== undefined && String(v).trim() !== '');
+          body = items.length === 0
+            ? `<p class="text-xs text-stone-400">Belum ada jawaban.</p>`
+            : `<div class="max-h-48 overflow-y-auto space-y-1.5 pr-1">${items.map(v => `<div class="px-3 py-2 rounded-xl bg-[#faf7f2] border border-stone-200/70 text-xs sm:text-sm text-stone-700">${escapeHtml(v)}</div>`).join('')}</div>`;
+        }
+
+        return `
+          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[11px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md shrink-0">${num}</span>
+                <h4 class="font-display text-sm sm:text-base font-bold text-stone-900 truncate">${escapeHtml(q.label)}</h4>
+              </div>
+              <button onclick="state.selectedQuestionId='${q.id}'; switchResponseView('question')"
+                class="text-[11px] font-bold text-orange-700 hover:underline shrink-0">Lihat Detail</button>
+            </div>
+            ${body}
+          </div>`;
+      }).join('');
+    }
+
+    function renderSingleQuestionBreakdown() {
+      const container = document.getElementById('singleQuestionBreakdownContainer');
+      if (!container) return;
+      const q = state.questions.find(item => item.id === state.selectedQuestionId);
+      if (!q) {
+        container.innerHTML = `<div class="bg-white rounded-3xl border border-stone-200 p-8 text-center text-sm text-stone-500">Pilih pertanyaan di atas untuk melihat jawabannya.</div>`;
+        return;
+      }
+      if (state.responses.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-3xl border border-stone-200 p-8 text-center text-sm text-stone-500">Belum ada data pendaftaran yang masuk.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.responses.map(r => {
+        const val = r.answers[q.id];
+        const formatted = Array.isArray(val) ? (val.length ? val.join(', ') : '-') : (val || '-');
+        const nama = r.answers['q_nama'] || 'Tanpa Nama';
+        const group = r.answers['q_group'] || '-';
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1 flex-1 min-w-0">
+              <p class="text-sm sm:text-base font-bold text-stone-900 whitespace-pre-line break-words">${escapeHtml(formatted)}</p>
+              <p class="text-xs text-stone-500">Oleh <strong class="text-stone-700">${escapeHtml(nama)}</strong> • ${escapeHtml(group)} • ${escapeHtml(r.submittedAt)}</p>
+            </div>
+            <button onclick="viewResponseDetail('${r.id}')"
+              class="self-start px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-700 text-xs font-bold transition-colors shrink-0">
+              Lihat Full
+            </button>
+          </div>`;
+      }).join('');
+    }
+
     function populateGroupFilter() {
       const hiddenInput = document.getElementById('filterGroupSelect');
       const labelEl = document.getElementById('dd-label-filterGroup');
@@ -1343,49 +1582,55 @@
       const tableContainer = document.getElementById('responsesTableContainer');
       if (filtered.length === 0) {
         tableContainer.innerHTML = `<div class="p-10 text-center text-sm text-stone-500">Belum ada data pendaftaran yang masuk.</div>`;
-        return;
+      } else {
+        const rows = filtered.map(r => {
+          const group = r.answers['q_group'] || '-';
+          const nama = r.answers['q_nama'] || '-';
+          const wa = r.answers['q_wa'] || '-';
+          return `
+            <tr class="border-b border-stone-100 hover:bg-[#faf7f2] transition-colors">
+              <td class="px-4 py-3.5 text-xs text-stone-500 whitespace-nowrap">${escapeHtml(r.submittedAt)}</td>
+              <td class="px-4 py-3.5">
+                <span class="inline-flex px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200/70 text-xs font-bold whitespace-nowrap">${escapeHtml(group)}</span>
+              </td>
+              <td class="px-4 py-3.5 text-sm font-bold text-stone-900 whitespace-nowrap">${escapeHtml(nama)}</td>
+              <td class="px-4 py-3.5 text-sm text-stone-600 whitespace-nowrap">${escapeHtml(wa)}</td>
+              <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">
+                <button onclick="viewResponseDetail('${r.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-700 text-xs font-bold transition-colors">
+                  Detail
+                </button>
+                <button onclick="deleteResponse('${r.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+                  Hapus
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tableContainer.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-[#faf7f2] border-b border-stone-200">
+              <tr>
+                <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Waktu</th>
+                <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Family Group</th>
+                <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Nama</th>
+                <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">WhatsApp</th>
+                <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
       }
 
-      const rows = filtered.map(r => {
-        const group = r.answers['q_group'] || '-';
-        const nama = r.answers['q_nama'] || '-';
-        const wa = r.answers['q_wa'] || '-';
-        return `
-          <tr class="border-b border-stone-100 hover:bg-[#faf7f2] transition-colors">
-            <td class="px-4 py-3.5 text-xs text-stone-500 whitespace-nowrap">${escapeHtml(r.submittedAt)}</td>
-            <td class="px-4 py-3.5">
-              <span class="inline-flex px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200/70 text-xs font-bold whitespace-nowrap">${escapeHtml(group)}</span>
-            </td>
-            <td class="px-4 py-3.5 text-sm font-bold text-stone-900 whitespace-nowrap">${escapeHtml(nama)}</td>
-            <td class="px-4 py-3.5 text-sm text-stone-600 whitespace-nowrap">${escapeHtml(wa)}</td>
-            <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">
-              <button onclick="viewResponseDetail('${r.id}')"
-                class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-700 text-xs font-bold transition-colors">
-                Detail
-              </button>
-              <button onclick="deleteResponse('${r.id}')"
-                class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
-                Hapus
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      tableContainer.innerHTML = `
-        <table class="w-full text-left border-collapse">
-          <thead class="bg-[#faf7f2] border-b border-stone-200">
-            <tr>
-              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Waktu</th>
-              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Family Group</th>
-              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Nama</th>
-              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">WhatsApp</th>
-              <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
+      // Perbarui juga Ringkasan per Pertanyaan & view Per Pertanyaan
+      renderSummaryQuestions();
+      if (state.currentResponseView === 'question') {
+        populateQuestionFilter();
+        renderSingleQuestionBreakdown();
+      }
     }
 
     function viewResponseDetail(id) {
