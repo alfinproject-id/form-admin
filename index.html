@@ -392,7 +392,7 @@
 
     <!-- ==================== VIEW 4: PUBLIC FORM VIEW (?form=xxxx) ==================== -->
     <section id="viewPublic" class="hidden animate-fade-up">
-      <!-- Form Tidak Ditemukan / Ditutup -->
+      <!-- Form Tidak Ditemukan / Ditutup / Sudah Mengisi -->
       <div id="publicUnavailable" class="hidden max-w-lg mx-auto bg-white rounded-3xl border border-stone-200 p-8 sm:p-10 text-center shadow-sm">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-stone-100 text-stone-500 flex items-center justify-center mb-4">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -623,13 +623,8 @@
             class="px-4 py-1.5 rounded-full bg-stone-200/80 hover:bg-rose-50 hover:text-rose-600 text-stone-700 text-xs sm:text-sm font-semibold transition-colors">
             Keluar
           </button>`;
-      } else if (viewId === 'viewPublic') {
-        el.innerHTML = `
-          <a href="${getBaseUrl()}"
-            class="px-3.5 py-1.5 rounded-full bg-stone-200/70 hover:bg-stone-900 hover:text-white text-stone-600 text-xs font-semibold transition-colors">
-            Pemilik
-          </a>`;
       } else {
+        // Sembunyikan tombol Pemilik pada halaman publik (?form=xxxx) dan login
         el.innerHTML = '';
       }
     }
@@ -1489,15 +1484,46 @@
     }
 
     // ==================== PUBLIC FORM (?form=xxxx) ====================
+    function showPublicBlockedScreen(title, desc) {
+      document.getElementById('publicFormLayout').classList.add('hidden');
+      document.getElementById('publicUnavailable').classList.remove('hidden');
+      document.getElementById('unavailableTitle').textContent = title;
+      document.getElementById('unavailableDesc').textContent = desc;
+    }
+
+    async function hasAlreadySubmittedForm(formId) {
+      const localKey = 'fg_submitted_' + formId;
+      try {
+        const fp = await getBrowserFingerprint();
+        const { data, error } = await supabaseClient.rpc('check_fingerprint_submitted_v2', {
+          p_form_id: formId,
+          p_fingerprint: fp
+        });
+        if (!error && data && typeof data.already_submitted === 'boolean') {
+          if (data.already_submitted) {
+            localStorage.setItem(localKey, '1');
+            return true;
+          } else {
+            // Jika pemilik sudah menghapus data pendaftar di database, buka blokir otomatis
+            localStorage.removeItem(localKey);
+            return false;
+          }
+        }
+      } catch (err) {
+        console.warn('Pengecekan RPC gagal, menggunakan fallback localStorage:', err);
+      }
+      return localStorage.getItem(localKey) === '1';
+    }
+
     async function loadPublicForm(formId) {
       const { data, error } = await supabaseClient.from('forms').select('*').eq('id', formId).single();
-      showOnlyView('viewPublic');
 
       if (error || !data) {
-        document.getElementById('publicFormLayout').classList.add('hidden');
-        document.getElementById('publicUnavailable').classList.remove('hidden');
-        document.getElementById('unavailableTitle').textContent = 'Formulir Tidak Ditemukan';
-        document.getElementById('unavailableDesc').textContent = `Link formulir dengan kode "${formId}" tidak tersedia atau sudah dihapus oleh pemilik.`;
+        showOnlyView('viewPublic');
+        showPublicBlockedScreen(
+          'Formulir Tidak Ditemukan',
+          `Link formulir dengan kode "${formId}" tidak tersedia atau sudah dihapus oleh pemilik.`
+        );
         return;
       }
 
@@ -1505,13 +1531,30 @@
       document.title = data.title;
 
       if (!data.is_active) {
-        document.getElementById('publicFormLayout').classList.add('hidden');
-        document.getElementById('publicUnavailable').classList.remove('hidden');
-        document.getElementById('unavailableTitle').textContent = 'Formulir Ditutup';
-        document.getElementById('unavailableDesc').textContent = `Formulir "${data.title}" saat ini sedang tidak menerima jawaban baru.`;
+        showOnlyView('viewPublic');
+        showPublicBlockedScreen(
+          'Formulir Ditutup',
+          `Formulir "${data.title}" saat ini sedang tidak menerima jawaban baru.`
+        );
         return;
       }
 
+      // Cek langsung apakah perangkat ini sudah pernah mengisi formulir ini
+      if (data.limit_one_per_device) {
+        const alreadySubmitted = await hasAlreadySubmittedForm(formId);
+        if (alreadySubmitted) {
+          showOnlyView('viewPublic');
+          showPublicBlockedScreen(
+            'Sudah Pernah Mengisi',
+            `Maaf, formulir "${data.title}" hanya dapat diisi 1 kali per perangkat. Hubungi pemilik jika Anda perlu mengisi ulang.`
+          );
+          return;
+        }
+      }
+
+      showOnlyView('viewPublic');
+      document.getElementById('publicFormLayout').classList.remove('hidden');
+      document.getElementById('publicUnavailable').classList.add('hidden');
       document.getElementById('publicLimitNote').classList.toggle('hidden', !data.limit_one_per_device);
       document.getElementById('successLimitNote').classList.toggle('hidden', !data.limit_one_per_device);
       renderPublicForm();
@@ -1769,8 +1812,18 @@
         return;
       }
       if (!rpcResult || rpcResult.ok === false) {
-        showToast(rpcResult?.error || 'Tidak dapat mengirim jawaban.');
+        const errMsg = rpcResult?.error || 'Tidak dapat mengirim jawaban.';
+        if (state.currentForm.limit_one_per_device && /sudah pernah mengisi/i.test(errMsg)) {
+          localStorage.setItem('fg_submitted_' + state.currentForm.id, '1');
+          showPublicBlockedScreen('Sudah Pernah Mengisi', errMsg);
+        } else {
+          showToast(errMsg);
+        }
         return;
+      }
+
+      if (state.currentForm.limit_one_per_device) {
+        localStorage.setItem('fg_submitted_' + state.currentForm.id, '1');
       }
 
       document.getElementById('successSummaryText').textContent =
