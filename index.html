@@ -378,13 +378,49 @@
 
         <!-- VIEW C: DAFTAR PENDAFTAR -->
         <div id="respSubIndividual" class="hidden space-y-4">
-          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <h3 class="font-display text-base font-bold text-stone-900">Daftar Pendaftar Masuk</h3>
-              <input id="searchResponsesInput" type="text" oninput="renderResponses()" placeholder="Cari jawaban..."
-                class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs sm:text-sm bg-[#faf7f2] focus:border-orange-500 outline-none" />
+          <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-visible">
+            <div class="p-4 sm:p-5 border-b border-stone-100 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h3 class="font-display text-base font-bold text-stone-900">Daftar Pendaftar</h3>
+                <!-- Filter Status: Masuk / Arsip -->
+                <div class="inline-flex items-center gap-1 bg-stone-100 p-1 rounded-xl self-start sm:self-auto">
+                  <button id="filterStatusActive" onclick="switchArchiveFilter('active')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-stone-900 text-white shadow-sm flex items-center gap-1.5">
+                    <span>Masuk</span>
+                    <span id="countActiveBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-white/20 text-white font-extrabold">0</span>
+                  </button>
+                  <button id="filterStatusArchived" onclick="switchArchiveFilter('archived')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5">
+                    <span>Arsip</span>
+                    <span id="countArchivedBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-stone-200 text-stone-700 font-extrabold">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dropdown Pemilih Kolom Pertanyaan + Search -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="sm:col-span-7 custom-dropdown relative" id="dd-wrapper-tableColumn">
+                  <input type="hidden" id="tableColumnSelect" value="" />
+                  <button type="button" id="dd-btn-tableColumn" onclick="toggleCustomDropdown('tableColumn')"
+                    class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-[#faf7f2] hover:border-orange-500 text-xs sm:text-sm text-stone-800 font-semibold transition-all outline-none">
+                    <span class="truncate flex items-center gap-1.5 min-w-0">
+                      <span class="text-[11px] font-bold text-orange-600 uppercase shrink-0">Kolom:</span>
+                      <span id="dd-label-tableColumn" class="truncate">-- Pilih pertanyaan --</span>
+                    </span>
+                    <svg id="dd-chevron-tableColumn" class="w-4 h-4 text-stone-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div id="dd-menu-tableColumn"
+                    class="hidden absolute left-0 right-0 mt-1.5 z-40 bg-white border border-stone-200 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto animate-fade-up">
+                    <div id="dd-options-tableColumn" class="py-1"></div>
+                  </div>
+                </div>
+                <input id="searchResponsesInput" type="text" oninput="renderResponses()" placeholder="Cari jawaban..."
+                  class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs sm:text-sm bg-[#faf7f2] focus:border-orange-500 outline-none" />
+              </div>
             </div>
-            <div id="responsesTableContainer" class="overflow-x-auto"></div>
+            <div id="responsesTableContainer" class="overflow-x-auto rounded-b-3xl"></div>
           </div>
         </div>
       </div>
@@ -531,7 +567,11 @@
         </button>
       </div>
       <div id="detailContent" class="p-5 overflow-y-auto space-y-3.5"></div>
-      <div class="p-4 border-t border-stone-100 bg-[#faf7f2] flex justify-end">
+      <div class="p-4 border-t border-stone-100 bg-[#faf7f2] flex items-center justify-between gap-2">
+        <button id="detailArchiveBtn" type="button"
+          class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs sm:text-sm font-bold transition-colors">
+          Arsipkan
+        </button>
         <button onclick="closeDetailModal()" class="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-bold">
           Tutup
         </button>
@@ -570,6 +610,8 @@
       currentForm: null,      // form yang sedang diedit / dibuka publik
       currentAdminTab: 'builder',
       currentResponseView: 'summary',
+      archiveFilter: 'active', // 'active' (Masuk) atau 'archived' (Arsip)
+      tableColumnQuestionId: '', // kolom pertanyaan terpilih di Daftar Pendaftar
       selectedQuestionId: '',
       responses: []
     };
@@ -929,6 +971,8 @@
       showOnlyView('viewEditor');
       document.getElementById('editorHeaderTitle').textContent = state.currentForm.title;
       document.getElementById('editorFormLinkText').textContent = buildFormUrl(state.currentForm.id);
+      state.archiveFilter = 'active';
+      state.tableColumnQuestionId = '';
       switchAdminTab('builder');
       fetchResponsesForCurrentForm(false);
     }
@@ -1204,6 +1248,7 @@
         submittedAt: formatDateIndo(row.submitted_at),
         ipAddress: row.ip_address || '-',
         fingerprintId: row.fingerprint_id || '-',
+        isArchived: Boolean(row.is_archived),
         answers: row.answers || {}
       }));
 
@@ -1237,7 +1282,92 @@
         renderSingleQuestionBreakdown();
       } else if (view === 'summary') {
         renderSummaryQuestions();
+      } else if (view === 'individual') {
+        populateTableColumnFilter();
+        renderResponses();
       }
+    }
+
+    function switchArchiveFilter(filter) {
+      state.archiveFilter = filter;
+      const btnActive = document.getElementById('filterStatusActive');
+      const btnArchived = document.getElementById('filterStatusArchived');
+      const badgeActive = document.getElementById('countActiveBadge');
+      const badgeArchived = document.getElementById('countArchivedBadge');
+
+      if (filter === 'active') {
+        btnActive.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-stone-900 text-white shadow-sm flex items-center gap-1.5';
+        badgeActive.className = 'px-1.5 py-0.5 text-[10px] rounded-full bg-white/20 text-white font-extrabold';
+        btnArchived.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5';
+        badgeArchived.className = 'px-1.5 py-0.5 text-[10px] rounded-full bg-stone-200 text-stone-700 font-extrabold';
+      } else {
+        btnArchived.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-600 text-white shadow-sm flex items-center gap-1.5';
+        badgeArchived.className = 'px-1.5 py-0.5 text-[10px] rounded-full bg-white/20 text-white font-extrabold';
+        btnActive.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5';
+        badgeActive.className = 'px-1.5 py-0.5 text-[10px] rounded-full bg-stone-200 text-stone-700 font-extrabold';
+      }
+      renderResponses();
+    }
+
+    function populateTableColumnFilter() {
+      const qs = state.currentForm?.questions || [];
+      const hiddenInput = document.getElementById('tableColumnSelect');
+      const labelEl = document.getElementById('dd-label-tableColumn');
+      const optsContainer = document.getElementById('dd-options-tableColumn');
+      if (!optsContainer || !hiddenInput || !labelEl) return;
+
+      if (!qs.length) {
+        optsContainer.innerHTML = '<div class="p-3 text-xs text-stone-400">Belum ada pertanyaan.</div>';
+        labelEl.textContent = 'Belum ada pertanyaan';
+        return;
+      }
+
+      if (!state.tableColumnQuestionId || !qs.some(q => q.id === state.tableColumnQuestionId)) {
+        state.tableColumnQuestionId = qs[0].id;
+      }
+
+      hiddenInput.value = state.tableColumnQuestionId;
+      const selectedQ = qs.find(q => q.id === state.tableColumnQuestionId);
+      labelEl.textContent = selectedQ ? selectedQ.label : '-- Pilih pertanyaan --';
+
+      optsContainer.innerHTML = qs.map((q, idx) => {
+        const isSelected = q.id === state.tableColumnQuestionId;
+        const lbl = `${String(idx + 1).padStart(2, '0')}. ${q.label}`;
+        return `
+          <button type="button" onclick="selectTableColumn(${escapeHtml(JSON.stringify(q.id))}, ${escapeHtml(JSON.stringify(q.label))})"
+            class="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left text-xs sm:text-sm border-b border-stone-100 last:border-b-0 transition-colors ${isSelected ? 'bg-orange-50 text-orange-800 font-bold' : 'text-stone-700 hover:bg-stone-50'}">
+            <span class="truncate">${escapeHtml(lbl)}</span>
+            ${isSelected ? '<svg class="w-4 h-4 text-orange-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+          </button>`;
+      }).join('');
+    }
+
+    function selectTableColumn(qId, label) {
+      state.tableColumnQuestionId = qId;
+      document.getElementById('tableColumnSelect').value = qId;
+      document.getElementById('dd-label-tableColumn').textContent = label;
+      closeAllCustomDropdowns();
+      populateTableColumnFilter();
+      renderResponses();
+    }
+
+    async function toggleArchiveResponse(id, archiveStatus) {
+      const { error } = await supabaseClient
+        .from('responses')
+        .update({ is_archived: archiveStatus })
+        .eq('id', id);
+
+      if (error) {
+        showToast('Gagal memperbarui status arsip: ' + error.message);
+        console.error(error);
+        return;
+      }
+
+      const target = state.responses.find(r => r.id === id);
+      if (target) target.isArchived = archiveStatus;
+
+      renderResponses();
+      showToast(archiveStatus ? 'Pendaftar dipindahkan ke Arsip (sudah dibaca)' : 'Pendaftar dipulihkan ke Daftar Masuk');
     }
 
     function populateQuestionFilter() {
@@ -1366,33 +1496,55 @@
       document.getElementById('responseCountBadge').textContent = state.responses.length;
       document.getElementById('statTotal').textContent = state.responses.length;
 
+      const activeCount = state.responses.filter(r => !r.isArchived).length;
+      const archivedCount = state.responses.filter(r => r.isArchived).length;
+      const countActiveEl = document.getElementById('countActiveBadge');
+      const countArchivedEl = document.getElementById('countArchivedBadge');
+      if (countActiveEl) countActiveEl.textContent = activeCount;
+      if (countArchivedEl) countArchivedEl.textContent = archivedCount;
+
+      populateTableColumnFilter();
+
       const searchQ = (document.getElementById('searchResponsesInput')?.value || '').trim().toLowerCase();
       const filtered = state.responses.filter(r => {
+        const matchStatus = state.archiveFilter === 'archived' ? r.isArchived : !r.isArchived;
+        if (!matchStatus) return false;
         if (!searchQ) return true;
         return Object.values(r.answers).flat().join(' ').toLowerCase().includes(searchQ);
       });
 
       const tableContainer = document.getElementById('responsesTableContainer');
       const qs = state.currentForm.questions || [];
-      const col1 = qs[0];
-      const col2 = qs[1];
+      const selectedCol = qs.find(q => q.id === state.tableColumnQuestionId) || qs[0];
 
       if (filtered.length === 0) {
-        tableContainer.innerHTML = `<div class="p-10 text-center text-sm text-stone-500">Belum ada data jawaban yang masuk.</div>`;
+        const emptyMsg = state.archiveFilter === 'archived'
+          ? 'Belum ada data pendaftar di dalam arsip.'
+          : 'Belum ada data jawaban masuk yang aktif.';
+        tableContainer.innerHTML = `<div class="p-10 text-center text-sm text-stone-500">${emptyMsg}</div>`;
       } else {
         const rows = filtered.map(r => {
-          const v1 = col1 ? (Array.isArray(r.answers[col1.id]) ? r.answers[col1.id].join(', ') : r.answers[col1.id] || '-') : '-';
-          const v2 = col2 ? (Array.isArray(r.answers[col2.id]) ? r.answers[col2.id].join(', ') : r.answers[col2.id] || '-') : '-';
+          const val = selectedCol ? (Array.isArray(r.answers[selectedCol.id]) ? r.answers[selectedCol.id].join(', ') : r.answers[selectedCol.id] || '-') : '-';
+          const archiveActionBtn = r.isArchived
+            ? `<button onclick="toggleArchiveResponse('${r.id}', false)"
+                class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors">
+                Pulihkan
+              </button>`
+            : `<button onclick="toggleArchiveResponse('${r.id}', true)"
+                class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-colors">
+                Arsipkan
+              </button>`;
+
           return `
             <tr class="border-b border-stone-100 hover:bg-[#faf7f2] transition-colors">
               <td class="px-4 py-3.5 text-xs text-stone-500 whitespace-nowrap">${escapeHtml(r.submittedAt)}</td>
-              <td class="px-4 py-3.5 text-sm font-bold text-stone-900 whitespace-nowrap max-w-[180px] truncate">${escapeHtml(v1)}</td>
-              ${col2 ? `<td class="px-4 py-3.5 text-sm text-stone-600 whitespace-nowrap max-w-[180px] truncate">${escapeHtml(v2)}</td>` : ''}
+              <td class="px-4 py-3.5 text-sm font-bold text-stone-900 max-w-[260px] truncate">${escapeHtml(val)}</td>
               <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">
                 <button onclick="viewResponseDetail('${r.id}')"
                   class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-700 text-xs font-bold transition-colors">
                   Detail
                 </button>
+                ${archiveActionBtn}
                 <button onclick="deleteResponse('${r.id}')"
                   class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
                   Hapus
@@ -1406,8 +1558,7 @@
             <thead class="bg-[#faf7f2] border-b border-stone-200">
               <tr>
                 <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">Waktu</th>
-                <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">${escapeHtml(col1 ? col1.label : 'Jawaban')}</th>
-                ${col2 ? `<th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">${escapeHtml(col2.label)}</th>` : ''}
+                <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider">${escapeHtml(selectedCol ? selectedCol.label : 'Jawaban')}</th>
                 <th class="px-4 py-3 text-[11px] font-bold text-stone-500 uppercase tracking-wider text-right">Aksi</th>
               </tr>
             </thead>
@@ -1435,6 +1586,26 @@
             <p class="text-sm font-semibold text-stone-900 whitespace-pre-line">${escapeHtml(formatted)}</p>
           </div>`;
       }).join('');
+
+      const archiveBtn = document.getElementById('detailArchiveBtn');
+      if (archiveBtn) {
+        if (r.isArchived) {
+          archiveBtn.textContent = 'Pulihkan dari Arsip';
+          archiveBtn.className = 'px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs sm:text-sm font-bold transition-colors';
+          archiveBtn.onclick = async () => {
+            await toggleArchiveResponse(r.id, false);
+            closeDetailModal();
+          };
+        } else {
+          archiveBtn.textContent = 'Arsipkan (Sudah Dibaca)';
+          archiveBtn.className = 'px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs sm:text-sm font-bold transition-colors';
+          archiveBtn.onclick = async () => {
+            await toggleArchiveResponse(r.id, true);
+            closeDetailModal();
+          };
+        }
+      }
+
       document.getElementById('detailModal').classList.remove('hidden');
     }
 
@@ -1461,11 +1632,11 @@
         return;
       }
       const qs = state.currentForm.questions || [];
-      const headers = ['Waktu Kirim', 'IP Address', 'Device Fingerprint', ...qs.map(q => q.label)];
+      const headers = ['Waktu Kirim', 'Status', 'IP Address', 'Device Fingerprint', ...qs.map(q => q.label)];
       const escapeCSV = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
       const lines = [headers.map(escapeCSV).join(',')];
       state.responses.forEach(r => {
-        const row = [r.submittedAt, r.ipAddress, r.fingerprintId, ...qs.map(q => {
+        const row = [r.submittedAt, r.isArchived ? 'Arsip' : 'Masuk', r.ipAddress, r.fingerprintId, ...qs.map(q => {
           const val = r.answers[q.id];
           return Array.isArray(val) ? val.join('; ') : val;
         })];
